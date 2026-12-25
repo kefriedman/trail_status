@@ -1113,6 +1113,10 @@
             <span id="rep-sync-note">Click any mountain tab to fetch live status (15m cache)</span>
             <button id="reset-overrides-btn" onclick="resetRopeDrops()" class="hidden" style="border:none;background:none;color:var(--apple-blue);font-weight:600;font-size:11px;cursor:pointer;">Reset Overrides</button>
           </div>
+          <a id="rep-official-link" href="https://www.mountsnow.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;text-decoration:none;">
+            <span id="rep-official-text">Official Mount Snow Snow Report</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
     </div>
@@ -1225,6 +1229,7 @@ const SKIP_AREA_RE = /\b(summer|nordic|cross[- ]country|xc|tubing|tube|bike|biki
 const RESORTS = {
   mtsnow: {
     id: 'mtsnow', feedKey: 'mtsnow', name: 'Mt. Snow', fullName: 'Mount Snow', loc: 'West Dover, VT',
+    reportUrl: 'https://www.mountsnow.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
     lat: 42.9602, lon: -72.9204, summitFt: 3600, baseFt: 1900, summitM: 1097,
     totalTrails: 86, totalLifts: 19, fallbackOpenTrails: 7, fallbackOpenLifts: 7, baseDepth: '18" Base', surface: 'Machine Groomed',
     weather: { temp: 18, range: '15°–25°F', wind: 12, dir: 'W' },
@@ -1291,6 +1296,7 @@ const RESORTS = {
 
   okemo: {
     id: 'okemo', feedKey: 'okemo', name: 'Okemo', fullName: 'Okemo Mountain Resort', loc: 'Ludlow, VT',
+    reportUrl: 'https://www.okemo.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
     lat: 43.4018, lon: -72.7170, summitFt: 3344, baseFt: 1145, summitM: 1019,
     totalTrails: 121, totalLifts: 21, fallbackOpenTrails: 12, fallbackOpenLifts: 5, baseDepth: 'Early Season', surface: 'Machine Groomed',
     weather: { temp: 22, range: '21°–29°F', wind: 9, dir: 'WSW' },
@@ -1353,6 +1359,7 @@ const RESORTS = {
 
   stowe: {
     id: 'stowe', feedKey: 'stowe', name: 'Stowe', fullName: 'Stowe Mountain Resort', loc: 'Stowe, VT',
+    reportUrl: 'https://www.stowe.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
     lat: 44.5303, lon: -72.7814, summitFt: 3659, baseFt: 1559, summitM: 1115,
     totalTrails: 126, totalLifts: 12, fallbackOpenTrails: 16, fallbackOpenLifts: 7, baseDepth: '12" Base', surface: 'Machine Groomed',
     weather: { temp: 16, range: '14°–23°F', wind: 17, dir: 'WSW' },
@@ -1410,6 +1417,7 @@ const RESORTS = {
 
   hunter: {
     id: 'hunter', feedKey: 'hunter', name: 'Hunter', fullName: 'Hunter Mountain', loc: 'Hunter, NY',
+    reportUrl: 'https://www.huntermtn.com/the-mountain/mountain-conditions/snow-and-weather-report.aspx',
     lat: 42.2034, lon: -74.2255, summitFt: 3200, baseFt: 1601, summitM: 975,
     totalTrails: 67, totalLifts: 13, fallbackOpenTrails: 10, fallbackOpenLifts: 5, baseDepth: 'Early Season', surface: 'Machine Groomed',
     weather: { temp: 24, range: '23°–30°F', wind: 8, dir: 'WSW' },
@@ -2814,6 +2822,10 @@ function updateStatsUI() {
     : 'Tap a resort tab or ↻ to load live data (15m cache)';
 
   document.getElementById('reset-overrides-btn').classList.toggle('hidden', !hasOverrides);
+  const offLink = document.getElementById('rep-official-link');
+  const offTxt = document.getElementById('rep-official-text');
+  if (offLink && r.reportUrl) offLink.href = r.reportUrl;
+  if (offTxt) offTxt.textContent = `Official ${r.name} Snow Report`;
 }
 
 // ================= 6. ON-DEMAND ICECOAST (15-MIN CACHE) + OPEN-METEO WEATHER =================
