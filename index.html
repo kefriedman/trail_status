@@ -642,6 +642,7 @@
   .badge-sched { background: rgba(217, 119, 6, 0.14); color: #B45309; }
   .badge-override { background: rgba(124, 58, 237, 0.13); color: #6D28D9; }
   .badge-groomed { background: var(--apple-blue-soft); color: var(--apple-blue); }
+  .badge-ungroomed { background: rgba(124, 58, 237, 0.14); color: #6D28D9; }
 
   .sym { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex-shrink: 0; }
   .sym-green { width: 11px; height: 11px; border-radius: 50%; background: var(--apple-green); }
@@ -1038,7 +1039,8 @@
             <div class="filter-row">
               <button class="chip active" data-st="ALL" onclick="setListStatus('ALL')">All</button>
               <button class="chip" data-st="OPEN" onclick="setListStatus('OPEN')">Open</button>
-              <button class="chip" data-st="SNOWMAKING" onclick="setListStatus('SNOWMAKING')">❄ Snow</button>
+              <button class="chip" data-st="GROOMED" onclick="setListStatus('GROOMED')">Groomed</button>
+              <button class="chip" data-st="UNGROOMED" onclick="setListStatus('UNGROOMED')">Ungroomed</button>
               <button class="chip" data-st="CLOSED" onclick="setListStatus('CLOSED')">Closed</button>
               <select id="diff-select" class="chip" onchange="renderTrailsList()">
                 <option value="ALL">All Levels</option>
@@ -1157,6 +1159,7 @@
             <h3 class="detail-title" id="det-name">Trail</h3>
             <span class="badge badge-open" id="det-badge">OPEN</span>
             <span class="badge badge-groomed hidden" id="det-groomed">GROOMED</span>
+            <span class="badge badge-ungroomed hidden" id="det-ungroomed">UNGROOMED</span>
             <span class="badge badge-override hidden" id="det-override">Local Override</span>
           </div>
           <p class="detail-meta" id="det-meta">Face • Difficulty</p>
@@ -1180,7 +1183,11 @@
       </div>
       <div class="legend-row">
         <span class="legend-line" style="background:#22A047;box-shadow:0 0 0 2px #fff, 0 0 8px rgba(34,160,71,0.5);"></span>
-        <span>Open Trail (Halo + Difficulty Color)</span>
+        <span>Open &amp; Groomed Trail (Clean Halo)</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-line" style="background:#1D1D1F;box-shadow:0 0 0 2px #fff, 0 0 0 7px rgba(124,58,237,0.28);"></span>
+        <span>Open &amp; Ungroomed Trail (Translucent Violet Corridor)</span>
       </div>
       <div class="legend-row">
         <span class="legend-line" style="background:repeating-linear-gradient(90deg,#0891B2 0 8px,transparent 8px 13px);"></span>
@@ -2466,8 +2473,15 @@ function renderSVGMap() {
     const col = diffColor(t.diff);
     const mid = pathMidpoint(t.pts);
 
+    const isUngroomedOpen = t.status === 'OPEN' && !t.isGroomed;
     if (t.status === 'OPEN') {
-      trailsSVG += `<path d="${d}" fill="none" stroke="#22A047" stroke-width="14" stroke-opacity="0.22" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (isUngroomedOpen) {
+        // Wide translucent violet shaded corridor behind ungroomed open trails
+        trailsSVG += `<path d="${d}" fill="none" stroke="#7C3AED" stroke-width="26" stroke-opacity="0.20" stroke-linecap="round" stroke-linejoin="round"/>`;
+        trailsSVG += `<path d="${d}" fill="none" stroke="#8B5CF6" stroke-width="15" stroke-opacity="0.22" stroke-linecap="round" stroke-linejoin="round"/>`;
+      } else {
+        trailsSVG += `<path d="${d}" fill="none" stroke="#22A047" stroke-width="13.5" stroke-opacity="0.22" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
       trailsSVG += `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>`;
       trailsSVG += `<path d="${d}" fill="none" stroke="${col}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>`;
     } else if (t.status === 'SNOWMAKING') {
@@ -2484,8 +2498,8 @@ function renderSVGMap() {
     const labelTxt = t.status === 'SNOWMAKING' ? `❄ ${t.name}` : t.name;
     const extraLeft = t.diff === 'DOUBLE_BLACK' ? 8 : 2;
     const w = Math.max(60, labelTxt.length * 6.3 + 26 + extraLeft);
-    const bg = t.status === 'OPEN' ? '#FFFFFF' : t.status === 'SNOWMAKING' ? '#ECFEFF' : 'rgba(248,250,252,0.92)';
-    const stroke = t.status === 'OPEN' ? '#22A047' : t.status === 'SNOWMAKING' ? '#0891B2' : '#CBD5E1';
+    const bg = isUngroomedOpen ? '#F5F3FF' : t.status === 'OPEN' ? '#FFFFFF' : t.status === 'SNOWMAKING' ? '#ECFEFF' : 'rgba(248,250,252,0.92)';
+    const stroke = isUngroomedOpen ? '#7C3AED' : t.status === 'OPEN' ? '#22A047' : t.status === 'SNOWMAKING' ? '#0891B2' : '#CBD5E1';
     const txtCol = t.status === 'CLOSED' ? '#52657A' : '#1D1D1F';
     const op = t.status === 'CLOSED' ? '0.86' : '1';
     const iconX = mid[0] - w / 2 + 12 + (t.diff === 'DOUBLE_BLACK' ? 3 : 0);
@@ -2998,7 +3012,9 @@ function renderTrailsList() {
   const q = (document.getElementById('trail-search').value || '').trim().toLowerCase();
   const diff = document.getElementById('diff-select').value;
   const rows = getAuthoritativeTrails(activeResortId).filter(t => {
-    if (listStatus !== 'ALL' && t.status !== listStatus) return false;
+    if (listStatus === 'GROOMED') { if (!(t.status === 'OPEN' && t.isGroomed)) return false; }
+    else if (listStatus === 'UNGROOMED') { if (!(t.status === 'OPEN' && !t.isGroomed)) return false; }
+    else if (listStatus !== 'ALL' && t.status !== listStatus) return false;
     if (diff !== 'ALL' && t.diff !== diff) return false;
     if (q && !t.name.toLowerCase().includes(q) && !t.face.toLowerCase().includes(q)) return false;
     return true;
@@ -3010,7 +3026,9 @@ function renderTrailsList() {
   document.getElementById('trails-list').innerHTML = rows.map(t => {
     const bCls = t.status === 'OPEN' ? 'badge-open' : t.status === 'SNOWMAKING' ? 'badge-snow' : 'badge-closed';
     const bTxt = t.status === 'SNOWMAKING' ? '❄ SNOW' : t.status;
-    const groomTag = (t.status === 'OPEN' && t.isGroomed) ? ' • Groomed' : '';
+    const groomTag = t.status === 'OPEN'
+      ? (t.isGroomed ? ' • <span style="color:var(--apple-blue);font-weight:600;">Groomed</span>' : ' • <span style="color:var(--apple-purple);font-weight:600;">Ungroomed</span>')
+      : '';
     const ovrTag = t.isOverride ? ' • Override' : '';
     return `
       <div class="list-row" onclick="selectFromList('trail','${t.id}')">
@@ -3071,8 +3089,10 @@ function inspectById(type, id) {
   selectedItem = { type, data: item };
   const badge = document.getElementById('det-badge');
   const groomedBadge = document.getElementById('det-groomed');
+  const ungroomedBadge = document.getElementById('det-ungroomed');
   const overrideBadge = document.getElementById('det-override');
   groomedBadge.classList.add('hidden');
+  ungroomedBadge.classList.add('hidden');
   overrideBadge.classList.add('hidden');
 
   if (type === 'trail') {
@@ -3082,7 +3102,10 @@ function inspectById(type, id) {
     document.getElementById('det-note').textContent = item.note || `${item.face} trail — currently ${item.status.toLowerCase()}.`;
     badge.className = 'badge ' + (item.status === 'OPEN' ? 'badge-open' : item.status === 'SNOWMAKING' ? 'badge-snow' : 'badge-closed');
     badge.textContent = item.status === 'SNOWMAKING' ? '❄ SNOWMAKING' : item.status;
-    if (item.status === 'OPEN' && item.isGroomed) groomedBadge.classList.remove('hidden');
+    if (item.status === 'OPEN') {
+      if (item.isGroomed) groomedBadge.classList.remove('hidden');
+      else ungroomedBadge.classList.remove('hidden');
+    }
     if (item.isOverride) overrideBadge.classList.remove('hidden');
     document.getElementById('det-toggle-btn').classList.remove('hidden');
     document.getElementById('det-focus-btn').classList.remove('hidden');
