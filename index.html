@@ -485,6 +485,141 @@
     animation: spin360 0.7s linear infinite;
   }
 
+  /* Floating Trail Difficulty Symbol Toggle & Popover Tray */
+  .diff-ctrl-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .ctrl-diff-btn.active {
+    background: var(--white);
+    box-shadow: 0 4px 14px rgba(0, 122, 255, 0.28), 0 0 0 2px var(--apple-blue);
+  }
+  .diff-btn-grid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5px;
+  }
+  .diff-btn-grid .dg-g { width: 7px; height: 7px; border-radius: 50%; background: var(--apple-green); display: block; }
+  .diff-btn-grid .dg-b { width: 7px; height: 7px; border-radius: 1.5px; background: var(--apple-blue); display: block; }
+  .diff-btn-grid .dg-k { width: 6.5px; height: 6.5px; background: var(--trail-black); transform: rotate(45deg); border-radius: 1px; display: block; margin-left: 1px; }
+  .diff-btn-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--apple-blue);
+    color: #FFFFFF;
+    font-size: 9.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .diff-tray {
+    position: absolute;
+    right: 48px;
+    top: 50%;
+    transform: translateY(-50%) translateX(8px) scale(0.95);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: var(--glass-strong);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md), inset 0 0.5px 0 var(--glass-highlight);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    white-space: nowrap;
+  }
+  .diff-tray.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(-50%) translateX(0) scale(1);
+  }
+  .diff-pill {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--label-secondary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 7px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease, color 0.14s ease;
+  }
+  .diff-pill:hover:not(.active) { background: var(--fill-subtle); color: var(--label-primary); }
+  .diff-pill:active { transform: scale(0.93); }
+  .diff-pill.active {
+    background: var(--apple-blue-soft);
+    border-color: rgba(0, 122, 255, 0.55);
+    color: var(--apple-blue);
+    box-shadow: 0 1px 4px rgba(0, 122, 255, 0.16);
+  }
+  .diff-pill[data-diff="ALL"].active {
+    background: var(--label-primary);
+    border-color: var(--label-primary);
+    color: var(--white);
+  }
+
+  /* Difficulty symbol filter row inside Trails list */
+  .diff-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .diff-filter-row::-webkit-scrollbar { display: none; }
+  .diff-chip {
+    flex-shrink: 0;
+    border: 0.5px solid var(--separator);
+    background: var(--white);
+    color: var(--label-secondary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    height: 29px;
+    padding: 0 9px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
+  }
+  .diff-chip:hover:not(.active) { background: var(--fill-subtle); color: var(--label-primary); }
+  .diff-chip.active {
+    background: var(--apple-blue-soft);
+    border-color: var(--apple-blue);
+    color: var(--apple-blue);
+    box-shadow: 0 0 0 1px rgba(0, 122, 255, 0.25);
+  }
+  .diff-chip[data-diff="ALL"].active {
+    background: var(--label-primary);
+    border-color: var(--label-primary);
+    color: var(--white);
+    box-shadow: none;
+  }
+
   /* ================= BOTTOM SHEET (MOBILE) / INSPECTOR LIST (DESKTOP) ================= */
   #bottom-sheet {
     position: fixed;
@@ -504,18 +639,26 @@
     height: calc(82px + var(--safe-bottom));
     padding-bottom: var(--safe-bottom);
     transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: height;
+  }
+  #bottom-sheet.dragging {
+    transition: none !important;
   }
 
   .sheet-header {
-    padding: 8px 16px 10px;
-    cursor: pointer;
+    padding: 9px 16px 11px;
+    cursor: grab;
     flex-shrink: 0;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
+  .sheet-header:active { cursor: grabbing; }
   .sheet-grip {
-    width: 36px;
-    height: 4.5px;
+    width: 40px;
+    height: 5px;
     border-radius: 999px;
-    background: rgba(60, 60, 67, 0.24);
+    background: rgba(60, 60, 67, 0.28);
     margin: 0 auto 8px;
   }
   .sheet-header-row {
@@ -1310,12 +1453,12 @@
 
     <!-- EXPANDABLE BOTTOM SHEET (MOBILE) / INSPECTOR PANEL (DESKTOP) -->
     <div id="bottom-sheet">
-      <div class="sheet-header" onclick="onSheetHeaderClick()">
+      <div class="sheet-header" id="sheet-header" onclick="onSheetHeaderClick()">
         <div class="sheet-grip"></div>
         <div class="sheet-header-row">
           <div class="sheet-title-wrap">
             <div class="sheet-title" id="sheet-title">Mt. Snow • 7/86 Open</div>
-            <div class="sheet-sub" id="sheet-sub">West Dover, VT • Tap to expand</div>
+            <div class="sheet-sub" id="sheet-sub">West Dover, VT • Slide up for details</div>
           </div>
           <div class="sheet-tabs" onclick="event.stopPropagation()">
             <button class="sheet-tab active" data-tab="trails" onclick="openTab('trails')">Trails</button>
@@ -1337,14 +1480,14 @@
               <button class="chip" data-st="GROOMED" onclick="setListStatus('GROOMED')">Groomed</button>
               <button class="chip" data-st="UNGROOMED" onclick="setListStatus('UNGROOMED')">Ungroomed</button>
               <button class="chip" data-st="CLOSED" onclick="setListStatus('CLOSED')">Closed</button>
-              <select id="diff-select" class="chip" onchange="renderTrailsList()">
-                <option value="ALL">All Levels</option>
-                <option value="GREEN">● Easier</option>
-                <option value="BLUE">■ More Difficult</option>
-                <option value="BLACK">◆ Most Difficult</option>
-                <option value="DOUBLE_BLACK">◆◆ Expert</option>
-                <option value="PARK">▬ Park</option>
-              </select>
+            </div>
+            <div class="diff-filter-row" role="group" aria-label="Filter trails by difficulty symbol">
+              <button class="diff-chip active" data-diff="ALL" onclick="toggleDiffFilter('ALL')" title="All Difficulties">All</button>
+              <button class="diff-chip" data-diff="GREEN" onclick="toggleDiffFilter('GREEN')" title="Easier"><span class="sym"><span class="sym-green"></span></span></button>
+              <button class="diff-chip" data-diff="BLUE" onclick="toggleDiffFilter('BLUE')" title="More Difficult"><span class="sym"><span class="sym-blue"></span></span></button>
+              <button class="diff-chip" data-diff="BLACK" onclick="toggleDiffFilter('BLACK')" title="Most Difficult"><span class="sym"><span class="sym-black"></span></span></button>
+              <button class="diff-chip" data-diff="DOUBLE_BLACK" onclick="toggleDiffFilter('DOUBLE_BLACK')" title="Expert Only"><span class="sym"><span class="sym-dblack"><i></i><i></i></span></span></button>
+              <button class="diff-chip" data-diff="PARK" onclick="toggleDiffFilter('PARK')" title="Terrain Park"><span class="sym"><span class="sym-park"></span></span></button>
             </div>
           </div>
           <div id="trails-list"></div>
@@ -1438,6 +1581,19 @@
     <button id="open-only-btn" class="ctrl-btn ctrl-round ctrl-open-only" onclick="toggleOpenOnly()" title="Show Open Trails, Open &amp; Scheduled Lifts" aria-label="Open Only">
       OPEN
     </button>
+    <div class="diff-ctrl-wrap" id="diff-filter-wrap">
+      <button id="diff-filter-btn" class="ctrl-btn ctrl-round ctrl-diff-btn" onclick="toggleDiffTray()" title="Filter Trails by Difficulty Symbol" aria-label="Filter by Difficulty">
+        <span class="diff-btn-grid" id="diff-btn-icon"><i class="dg-g"></i><i class="dg-b"></i><i class="dg-k"></i></span>
+      </button>
+      <div id="diff-tray" class="diff-tray" role="group" aria-label="Filter by trail difficulty symbol">
+        <button class="diff-pill active" data-diff="ALL" onclick="toggleDiffFilter('ALL')" title="Show All Difficulties">All</button>
+        <button class="diff-pill" data-diff="GREEN" onclick="toggleDiffFilter('GREEN')" title="Easier (Green Circle)"><span class="sym"><span class="sym-green"></span></span></button>
+        <button class="diff-pill" data-diff="BLUE" onclick="toggleDiffFilter('BLUE')" title="More Difficult (Blue Square)"><span class="sym"><span class="sym-blue"></span></span></button>
+        <button class="diff-pill" data-diff="BLACK" onclick="toggleDiffFilter('BLACK')" title="Most Difficult (Black Diamond)"><span class="sym"><span class="sym-black"></span></span></button>
+        <button class="diff-pill" data-diff="DOUBLE_BLACK" onclick="toggleDiffFilter('DOUBLE_BLACK')" title="Expert Only (Double Black)"><span class="sym"><span class="sym-dblack"><i></i><i></i></span></span></button>
+        <button class="diff-pill" data-diff="PARK" onclick="toggleDiffFilter('PARK')" title="Terrain Park"><span class="sym"><span class="sym-park"></span></span></button>
+      </div>
+    </div>
     <button class="ctrl-btn ctrl-round" onclick="toggleLegend(true)" title="Map Legend" aria-label="Map Legend" style="font-size:14px;">
       ?
     </button>
@@ -1544,8 +1700,10 @@ Object.values(RESORTS).forEach(r => {
 // ================= 2. APP STATE, CLICK-ONLY 15-MIN CACHE & RECONCILIATION =================
 let activeResortId = 'mtsnow'; // Default to Mount Snow
 let openOnlyMode = false;
+const activeDiffFilters = new Set(); // Empty = All difficulties; else subset of GREEN, BLUE, BLACK, DOUBLE_BLACK, PARK
 let activeFacePill = 'ALL';
 let sheetState = 'peek'; // peek | half | full (mobile only)
+let suppressSheetClick = false;
 let activeTab = 'trails';
 let listStatus = 'ALL';
 let selectedItem = null;
@@ -2425,22 +2583,31 @@ function renderSVGMap() {
     const isSnow = t.status === 'SNOWMAKING';
     const isUngroomedOpen = isOpen && !t.isGroomed;
     const col = diffColor(t.diff);
+    const hasDiffFilter = activeDiffFilters.size > 0;
+    const matchesDiff = !hasDiffFilter || activeDiffFilters.has(t.diff);
 
     segs.forEach(pts => {
       const d = smoothPath(pts);
+
+      if (!matchesDiff) {
+        closedSVG += `<path d="${d}" fill="none" stroke="#64748B" stroke-width="1.2" stroke-opacity="0.11" stroke-linecap="round" stroke-linejoin="round"/>`;
+        return;
+      }
 
       if (!isOpen && !isSnow) {
         if (openOnlyMode) {
           // Ultra-light ghost map outline so open trails pop with 100% clarity!
           closedSVG += `<path d="${d}" fill="none" stroke="#64748B" stroke-width="1.3" stroke-opacity="0.14" stroke-linecap="round" stroke-linejoin="round"/>`;
         } else {
-          // Crisp, clean ski-map vector lines (no bloated 16px white blobs!)
+          // Crisp, clean ski-map vector lines (slightly boosted when actively filtered by difficulty)
+          const cOp = hasDiffFilter ? 0.80 : 0.48;
+          const cW = hasDiffFilter ? 2.6 : 1.9;
           if (t.isGlade) {
-            closedSVG += `<path d="${d}" fill="none" stroke="#2D6A54" stroke-width="8" stroke-opacity="0.11" stroke-linecap="round" stroke-linejoin="round"/>`;
-            closedSVG += `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="2.5 4" stroke-opacity="0.46" stroke-linecap="round"/>`;
+            closedSVG += `<path d="${d}" fill="none" stroke="#2D6A54" stroke-width="8" stroke-opacity="${hasDiffFilter ? 0.18 : 0.11}" stroke-linecap="round" stroke-linejoin="round"/>`;
+            closedSVG += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${hasDiffFilter ? 2.1 : 1.6}" stroke-dasharray="2.5 4" stroke-opacity="${cOp}" stroke-linecap="round"/>`;
           } else {
-            closedSVG += `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-opacity="0.65" stroke-linecap="round" stroke-linejoin="round"/>`;
-            closedSVG += `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.9" stroke-opacity="0.48" stroke-dasharray="${t.diff === 'DOUBLE_BLACK' ? '5 3' : 'none'}" stroke-linecap="round" stroke-linejoin="round"/>`;
+            closedSVG += `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="${hasDiffFilter ? 4.4 : 3.6}" stroke-opacity="${hasDiffFilter ? 0.85 : 0.65}" stroke-linecap="round" stroke-linejoin="round"/>`;
+            closedSVG += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${cW}" stroke-opacity="${cOp}" stroke-dasharray="${t.diff === 'DOUBLE_BLACK' ? '5 3' : 'none'}" stroke-linecap="round" stroke-linejoin="round"/>`;
           }
           trailsHitSVG += `<path d="${d}" fill="none" stroke="transparent" stroke-width="16" class="hit-target" data-type="trail" data-id="${t.id}"/>`;
         }
@@ -2688,7 +2855,7 @@ function renderSVGMap() {
 
   // 3d. Tier 1: Open & Snowmaking Trail Labels (try many points along run before deferring to Tier 2)
   const openTrails = r.trails
-    .filter(t => t.status === 'OPEN' || (t.status === 'SNOWMAKING' && !openOnlyMode))
+    .filter(t => (t.status === 'OPEN' || (t.status === 'SNOWMAKING' && !openOnlyMode)) && matchesDiffFilter(t.diff))
     .sort((a, b) => segLength(trailPrimarySeg(b)) - segLength(trailPrimarySeg(a)));
 
   const t2OpenTrails = [];
@@ -2732,7 +2899,7 @@ function renderSVGMap() {
       });
 
     const closedTrails = r.trails
-      .filter(t => t.status === 'CLOSED')
+      .filter(t => t.status === 'CLOSED' && matchesDiffFilter(t.diff))
       .sort((a, b) => segLength(trailPrimarySeg(b)) - segLength(trailPrimarySeg(a)));
 
     closedTrails.forEach(t => {
@@ -2949,6 +3116,60 @@ function toggleOpenOnly() {
   renderSVGMap();
 }
 
+function matchesDiffFilter(diff) {
+  return activeDiffFilters.size === 0 || activeDiffFilters.has(diff);
+}
+
+function toggleDiffTray(force) {
+  const tray = document.getElementById('diff-tray');
+  if (!tray) return;
+  const open = typeof force === 'boolean' ? force : !tray.classList.contains('open');
+  tray.classList.toggle('open', open);
+}
+
+function syncDiffFilterUI() {
+  const isAll = activeDiffFilters.size === 0;
+  document.querySelectorAll('.diff-pill[data-diff], .diff-chip[data-diff]').forEach(btn => {
+    const d = btn.dataset.diff;
+    btn.classList.toggle('active', d === 'ALL' ? isAll : activeDiffFilters.has(d));
+  });
+  const mainBtn = document.getElementById('diff-filter-btn');
+  if (mainBtn) {
+    mainBtn.classList.toggle('active', !isAll);
+    if (isAll) {
+      mainBtn.innerHTML = '<span class="diff-btn-grid"><i class="dg-g"></i><i class="dg-b"></i><i class="dg-k"></i></span>';
+    } else if (activeDiffFilters.size === 1) {
+      const only = Array.from(activeDiffFilters)[0];
+      mainBtn.innerHTML = diffSymHTML(only);
+    } else {
+      const first = Array.from(activeDiffFilters)[0];
+      mainBtn.innerHTML = `${diffSymHTML(first)}<span class="diff-btn-count">${activeDiffFilters.size}</span>`;
+    }
+  }
+}
+
+function toggleDiffFilter(diff) {
+  if (diff === 'ALL') {
+    activeDiffFilters.clear();
+  } else {
+    if (activeDiffFilters.has(diff)) activeDiffFilters.delete(diff);
+    else activeDiffFilters.add(diff);
+    if (activeDiffFilters.size >= 5) activeDiffFilters.clear();
+  }
+  syncDiffFilterUI();
+  renderSVGMap();
+  renderTrailsList();
+}
+
+// Close floating difficulty tray when tapping anywhere outside it
+document.addEventListener('pointerdown', (e) => {
+  const wrap = document.getElementById('diff-filter-wrap');
+  const tray = document.getElementById('diff-tray');
+  if (tray && tray.classList.contains('open') && wrap && !wrap.contains(e.target)) {
+    tray.classList.remove('open');
+  }
+});
+
 function setFreshnessPills(cls, text) {
   ['hdr-freshness', 'hdr-freshness-desk'].forEach(id => {
     const el = document.getElementById(id);
@@ -3024,7 +3245,7 @@ function updateStatsUI() {
   }
 
   document.getElementById('sheet-title').textContent = `${r.name} • ${openT}/${totalT} Open (${pct}%)`;
-  document.getElementById('sheet-sub').textContent = `${r.loc} • ${openL}/${totalL} Lifts Open • Tap to expand`;
+  document.getElementById('sheet-sub').textContent = `${r.loc} • ${openL}/${totalL} Lifts • ${sheetState === 'peek' ? 'Slide up' : 'Slide down'}`;
 
   document.getElementById('report-alert').textContent = feed
     ? `Live ${feed.source || 'Resort Feed'} (${feed.report_date || 'Today'}): ${openT} of ${totalT} trails open (${feed.summary?.groomed_open ?? openT} groomed), ${openL} of ${totalL} lifts open.`
@@ -3591,11 +3812,27 @@ async function syncAll(manual) {
   if (manual) btn.classList.remove('spinning');
 }
 
-// ================= 7. BOTTOM SHEET / SIDEBAR LISTS =================
+// ================= 7. BOTTOM SHEET (SMOOTH THUMB DRAG) / SIDEBAR LISTS =================
+function getSheetSnapHeights() {
+  const vh = window.innerHeight || 800;
+  const safeBot = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom')) || 0;
+  const peek = Math.round(82 + safeBot);
+  const half = Math.max(peek + 140, Math.round(vh * 0.54));
+  const full = Math.max(half + 120, Math.round(vh * 0.84));
+  return { peek, half, full };
+}
+
+function updateSheetSubHint() {
+  const sub = document.getElementById('sheet-sub');
+  if (!sub) return;
+  sub.textContent = sub.textContent.replace(/• (Slide up|Slide down|Tap to expand)$/, `• ${sheetState === 'peek' ? 'Slide up' : 'Slide down'}`);
+}
+
 function setSheet(state) {
   if (isDesktopLayout()) return;
   sheetState = state;
   const el = document.getElementById('bottom-sheet');
+  el.classList.remove('dragging');
   if (state === 'peek') {
     el.classList.remove('expanded');
     el.style.height = 'calc(82px + var(--safe-bottom))';
@@ -3606,14 +3843,18 @@ function setSheet(state) {
   } else {
     closeDetail();
     el.classList.add('expanded');
-    el.style.height = '82dvh';
+    el.style.height = '84dvh';
   }
+  updateSheetSubHint();
 }
+
 function onSheetHeaderClick() {
-  if (isDesktopLayout()) return;
+  if (isDesktopLayout() || suppressSheetClick) return;
   setSheet(sheetState === 'peek' ? 'half' : sheetState === 'half' ? 'full' : 'peek');
 }
+
 function openTab(tab) {
+  if (suppressSheetClick) return;
   activeTab = tab;
   if (!isDesktopLayout() && sheetState === 'peek') setSheet('half');
   ['trails', 'lifts', 'weather', 'report'].forEach(t => {
@@ -3628,6 +3869,141 @@ function openTab(tab) {
   }
 }
 
+// Smooth 1:1 thumb-drag gesture anywhere on bottom sheet header + pull-down from top of sheet body
+(function initBottomSheetDrag() {
+  const sheetEl = document.getElementById('bottom-sheet');
+  const headerEl = document.getElementById('sheet-header');
+  const bodyEl = document.getElementById('sheet-body');
+  if (!sheetEl || !headerEl || !bodyEl) return;
+
+  let tracking = false;
+  let draggingSheet = false;
+  let fromBody = false;
+  let startX = 0, startY = 0, startH = 82;
+  let lastY = 0, lastT = 0, vy = 0;
+
+  function beginTrack(clientX, clientY, isBodySource) {
+    if (isDesktopLayout()) return;
+    tracking = true;
+    draggingSheet = false;
+    fromBody = isBodySource;
+    startX = clientX;
+    startY = clientY;
+    startH = sheetEl.getBoundingClientRect().height;
+    lastY = clientY;
+    lastT = performance.now();
+    vy = 0;
+  }
+
+  function moveTrack(clientX, clientY, e) {
+    if (!tracking || isDesktopLayout()) return;
+    const dx = clientX - startX;
+    const dy = clientY - startY;
+
+    if (!draggingSheet) {
+      if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
+      // Ignore horizontal swipes (e.g., hourly weather strip or filter chips)
+      if (Math.abs(dx) > Math.abs(dy) * 0.9) {
+        tracking = false;
+        return;
+      }
+      if (fromBody) {
+        // From body: only hijack drag when scrolled to top and pulling DOWN
+        if (dy <= 6 || bodyEl.scrollTop > 2) {
+          tracking = false;
+          return;
+        }
+      }
+      draggingSheet = true;
+      sheetEl.classList.add('dragging');
+      closeDetail();
+    }
+
+    if (e && e.cancelable) e.preventDefault();
+    const { peek, full } = getSheetSnapHeights();
+    const rawH = startH - dy;
+    const clampedH = Math.max(peek, Math.min(full, rawH));
+    sheetEl.style.height = `${Math.round(clampedH)}px`;
+    sheetEl.classList.toggle('expanded', clampedH > peek + 14);
+
+    const now = performance.now();
+    const dt = Math.max(1, now - lastT);
+    const instV = (clientY - lastY) / dt;
+    vy = vy * 0.45 + instV * 0.55;
+    lastY = clientY;
+    lastT = now;
+  }
+
+  function endTrack() {
+    if (!tracking) return;
+    tracking = false;
+    if (!draggingSheet) return;
+    draggingSheet = false;
+
+    suppressSheetClick = true;
+    setTimeout(() => { suppressSheetClick = false; }, 260);
+
+    const { peek, half, full } = getSheetSnapHeights();
+    const curH = sheetEl.getBoundingClientRect().height;
+    let target = 'peek';
+
+    if (vy < -0.35) {
+      // Fast upward flick
+      target = (curH > half + 24 || vy < -0.95) ? 'full' : 'half';
+    } else if (vy > 0.35) {
+      // Fast downward flick
+      target = (curH < half - 24 || vy > 0.95) ? 'peek' : 'half';
+    } else {
+      // Snap to nearest resting height
+      const dPeek = Math.abs(curH - peek);
+      const dHalf = Math.abs(curH - half);
+      const dFull = Math.abs(curH - full);
+      if (dFull <= dHalf && dFull <= dPeek) target = 'full';
+      else if (dHalf <= dPeek) target = 'half';
+      else target = 'peek';
+    }
+    setSheet(target);
+  }
+
+  // Touch events on entire sheet header (including grip, title, subtitle, and vertical drag on tabs)
+  headerEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    beginTrack(e.touches[0].clientX, e.touches[0].clientY, false);
+  }, { passive: true });
+  headerEl.addEventListener('touchmove', (e) => {
+    if (!tracking || e.touches.length !== 1) return;
+    moveTrack(e.touches[0].clientX, e.touches[0].clientY, e);
+  }, { passive: false });
+  headerEl.addEventListener('touchend', endTrack, { passive: true });
+  headerEl.addEventListener('touchcancel', endTrack, { passive: true });
+
+  // Pull-down-to-collapse when scrolled to top of #sheet-body
+  bodyEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1 || sheetState === 'peek' || bodyEl.scrollTop > 2) return;
+    if (e.target && e.target.closest && e.target.closest('input, select, textarea')) return;
+    beginTrack(e.touches[0].clientX, e.touches[0].clientY, true);
+  }, { passive: true });
+  bodyEl.addEventListener('touchmove', (e) => {
+    if (!tracking || e.touches.length !== 1) return;
+    moveTrack(e.touches[0].clientX, e.touches[0].clientY, e);
+  }, { passive: false });
+  bodyEl.addEventListener('touchend', endTrack, { passive: true });
+  bodyEl.addEventListener('touchcancel', endTrack, { passive: true });
+
+  // Mouse drag support on header (handy for narrow laptop windows / DevTools mobile preview)
+  headerEl.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || isDesktopLayout()) return;
+    beginTrack(e.clientX, e.clientY, false);
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!tracking || fromBody) return;
+    moveTrack(e.clientX, e.clientY, e);
+  });
+  window.addEventListener('mouseup', () => {
+    if (tracking && !fromBody) endTrack();
+  });
+})();
+
 function setListStatus(st) {
   listStatus = st;
   document.querySelectorAll('.chip[data-st]').forEach(c => {
@@ -3638,12 +4014,11 @@ function setListStatus(st) {
 
 function renderTrailsList() {
   const q = (document.getElementById('trail-search').value || '').trim().toLowerCase();
-  const diff = document.getElementById('diff-select').value;
   const rows = getAuthoritativeTrails(activeResortId).filter(t => {
     if (listStatus === 'GROOMED') { if (!(t.status === 'OPEN' && t.isGroomed)) return false; }
     else if (listStatus === 'UNGROOMED') { if (!(t.status === 'OPEN' && !t.isGroomed)) return false; }
     else if (listStatus !== 'ALL' && t.status !== listStatus) return false;
-    if (diff !== 'ALL' && t.diff !== diff) return false;
+    if (!matchesDiffFilter(t.diff)) return false;
     if (q && !t.name.toLowerCase().includes(q) && !t.face.toLowerCase().includes(q)) return false;
     return true;
   });
