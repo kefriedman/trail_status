@@ -2675,34 +2675,40 @@ function renderSVGMap() {
     liftsLineSVG += `<line x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="transparent" stroke-width="20" class="hit-target" data-type="lift" data-id="${l.id}"/>`;
   });
 
-  // Pass 3: Apple-Maps Zoom-Invariant Typography & High-Density 3-Tier Progressive Placement
-  // Primary labels (active lifts, lodges, peaks, open trails) use --lbl-scale; secondary labels
-  // (closed lifts & closed trails) use slightly more compact --lbl-sub-scale so far more runs
-  // fit cleanly at full zoom-out with crisp visual hierarchy and zero overlaps.
+  // Pass 3: Icon-Pinned Zoom-Invariant Typography & High-Density 3-Tier Progressive Placement
+  // Every trail's difficulty symbol sits directly at (0,0) on its exact trail polyline so zooming
+  // never drifts icons onto neighboring runs. Each label tests both right-of-icon (■ Name) and
+  // left-of-icon (Name ■) with exact asymmetric collision boxes to maximize zoomed-out coverage.
   const placedLabels = [];
+  function pushCenteredBox(cx, cy, w, h, isSub, tier) {
+    placedLabels.push({ cx, cy, minX: -w / 2, maxX: w / 2, minY: -h / 2, maxY: h / 2, isSub, tier });
+  }
   // Reserve face area header boxes so trail/lift labels never overlap face titles (e.g., TOLL HOUSE, CARINTHIA)
   if (r.faceBoxes) {
     Object.entries(r.faceBoxes).forEach(([fname, box]) => {
       const lx = Math.max(130, Math.min(1870, Math.round(box.x + box.w / 2)));
       const ly = Math.max(54, Math.round(box.y + 14));
-      placedLabels.push({ cx: lx, cy: ly - 4, w: fname.length * 10.5 + 16, h: 16, isSub: false, tier: 1 });
+      pushCenteredBox(lx, ly - 4, fname.length * 10.5 + 16, 16, false, 1);
     });
   }
-  function tryPlaceTier(cx, cy, w, h, sfMain, sfSub, isSub, pad = 3, tier = 1) {
+  function tryPlaceBox(cx, cy, minX, maxX, minY, maxY, sfMain, sfSub, isSub, pad = 3, tier = 1) {
     const csf = isSub ? sfSub : sfMain;
-    const hw = (w * csf) / 2;
-    const hh = (h * csf) / 2;
-    if (cx - hw < 16 || cx + hw > MAP_W - 16 || cy - hh < 28 || cy + hh > MAP_H - 18) return false;
+    const ax0 = cx + minX * csf, ax1 = cx + maxX * csf;
+    const ay0 = cy + minY * csf, ay1 = cy + maxY * csf;
+    if (ax0 < 14 || ax1 > MAP_W - 14 || ay0 < 26 || ay1 > MAP_H - 16) return false;
     for (let i = 0; i < placedLabels.length; i++) {
       const b = placedLabels[i];
       if (b.tier > tier) continue;
       const bsf = b.isSub ? sfSub : sfMain;
-      const dxMax = hw + (b.w * bsf) / 2 + pad;
-      const dyMax = hh + (b.h * bsf) / 2 + pad;
-      if (Math.abs(cx - b.cx) < dxMax && Math.abs(cy - b.cy) < dyMax) return false;
+      const bx0 = b.cx + b.minX * bsf - pad, bx1 = b.cx + b.maxX * bsf + pad;
+      const by0 = b.cy + b.minY * bsf - pad, by1 = b.cy + b.maxY * bsf + pad;
+      if (!(ax1 < bx0 || ax0 > bx1 || ay1 < by0 || ay0 > by1)) return false;
     }
-    placedLabels.push({ cx, cy, w, h, isSub, tier });
+    placedLabels.push({ cx, cy, minX, maxX, minY, maxY, isSub, tier });
     return true;
+  }
+  function tryPlaceTier(cx, cy, w, h, sfMain, sfSub, isSub, pad = 3, tier = 1) {
+    return tryPlaceBox(cx, cy, -w / 2, w / 2, -h / 2, h / 2, sfMain, sfSub, isSub, pad, tier);
   }
 
   let labelsT1SVG = '';
@@ -2725,20 +2731,45 @@ function renderSVGMap() {
     return out;
   }
 
-  function renderOpenTrailLabel(t, sp, tier) {
+  function trailIconHalf(diff, scale) {
+    if (diff === 'DOUBLE_BLACK') return 6.4 * scale;
+    if (diff === 'PARK') return 5.2 * scale;
+    return 4.4 * scale;
+  }
+
+  function tryPlaceTrail(t, spots, isOpenStyle, sfMain, sfSub, pad, tier) {
+    const labelTxt = isOpenStyle && t.status === 'SNOWMAKING' ? `❄ ${t.name}` : t.name;
+    const scale = isOpenStyle ? 1.04 : 0.88;
+    const iconH = trailIconHalf(t.diff, scale);
+    const gap = isOpenStyle ? 3.2 : 2.6;
+    const textW = labelTxt.length * (isOpenStyle ? 5.6 : 4.7);
+    const halfH = isOpenStyle ? 7 : 6.25;
+    const isSub = !isOpenStyle;
+
+    for (const sp of spots) {
+      // Prefer natural left-to-right (■ Trail Name), fallback to right-to-left (Trail Name ■)
+      if (tryPlaceBox(sp[0], sp[1], -(iconH + 1), iconH + gap + textW + 2, -halfH, halfH, sfMain, sfSub, isSub, pad, tier)) {
+        return { sp, side: 'right' };
+      }
+      if (tryPlaceBox(sp[0], sp[1], -(iconH + gap + textW + 2), iconH + 1, -halfH, halfH, sfMain, sfSub, isSub, pad, tier)) {
+        return { sp, side: 'left' };
+      }
+    }
+    return null;
+  }
+
+  function renderOpenTrailLabel(t, sp, side, tier) {
     const isUngroomedOpen = t.status === 'OPEN' && !t.isGroomed;
     const labelTxt = t.status === 'SNOWMAKING' ? `❄ ${t.name}` : t.name;
-    const iconW = t.diff === 'DOUBLE_BLACK' ? 16 : 12;
-    const w = labelTxt.length * 5.7 + iconW + 4;
     const txtCol = isUngroomedOpen ? '#5B21B6' : t.status === 'SNOWMAKING' ? '#0E7490' : '#0F172A';
-    const leftX = -w / 2;
-    const iconX = leftX + (t.diff === 'DOUBLE_BLACK' ? 7 : 5);
-    const textX = leftX + iconW + 2.5;
+    const iconH = trailIconHalf(t.diff, 1.04);
+    const textX = side === 'right' ? (iconH + 3.2) : -(iconH + 3.2);
+    const anchor = side === 'right' ? 'start' : 'end';
     return `
       <g class="hit-pin lbl-t${tier}" data-type="trail" data-id="${t.id}" transform="translate(${sp[0]},${sp[1]})">
         <g class="lbl-s">
-          ${diffIconSVG(t.diff, iconX, 0, 1.04)}
-          <text x="${textX}" y="3.6" text-anchor="start" font-size="10.6" font-weight="750" fill="${txtCol}" style="paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round;">${labelTxt}</text>
+          ${diffIconSVG(t.diff, 0, 0, 1.04)}
+          <text x="${textX.toFixed(1)}" y="3.6" text-anchor="${anchor}" font-size="10.6" font-weight="750" fill="${txtCol}" style="paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round;">${labelTxt}</text>
         </g>
       </g>
     `;
@@ -2754,24 +2785,22 @@ function renderSVGMap() {
     `;
   }
 
-  function renderClosedTrailLabel(t, sp, tier) {
-    const iconW = t.diff === 'DOUBLE_BLACK' ? 13 : 10;
-    const w = t.name.length * 4.8 + iconW + 3;
-    const leftX = -w / 2;
-    const iconX = leftX + (t.diff === 'DOUBLE_BLACK' ? 6 : 4.2);
-    const textX = leftX + iconW + 2;
+  function renderClosedTrailLabel(t, sp, side, tier) {
+    const iconH = trailIconHalf(t.diff, 0.88);
+    const textX = side === 'right' ? (iconH + 2.6) : -(iconH + 2.6);
+    const anchor = side === 'right' ? 'start' : 'end';
     return `
       <g class="hit-pin lbl-t${tier}" data-type="trail" data-id="${t.id}" transform="translate(${sp[0]},${sp[1]})">
         <g class="lbl-sub" opacity="0.88">
-          ${diffIconSVG(t.diff, iconX, 0, 0.88)}
-          <text x="${textX}" y="3.1" text-anchor="start" font-size="9.2" font-weight="650" fill="#334155" style="paint-order:stroke;stroke:#FFFFFF;stroke-width:3.4px;stroke-linejoin:round;">${t.name}</text>
+          ${diffIconSVG(t.diff, 0, 0, 0.88)}
+          <text x="${textX.toFixed(1)}" y="3.1" text-anchor="${anchor}" font-size="9.2" font-weight="650" fill="#334155" style="paint-order:stroke;stroke:#FFFFFF;stroke-width:3.4px;stroke-linejoin:round;">${t.name}</text>
         </g>
       </g>
     `;
   }
 
   const pillNudges = [[0, 0], [0, -24], [0, 24], [0, -40], [0, 40], [0, 58], [0, -58], [52, 0], [-52, 0], [96, 0], [-96, 0], [140, 0], [-140, 0], [198, 0], [-198, 0], [68, -24], [-68, -24], [68, 24], [-68, 24], [116, -22], [-116, -22]];
-  const trailFracs = [0.5, 0.35, 0.65, 0.22, 0.78, 0.12, 0.88, 0.42, 0.58];
+  const trailFracs = [0.5, 0.36, 0.64, 0.24, 0.76, 0.14, 0.86, 0.43, 0.57, 0.30, 0.70];
   const liftFracs = [0.5, 0.34, 0.66, 0.2, 0.8, 0.12, 0.88];
 
   // Tier scale factors (match actual rendered CSS scales at overview, mid-zoom 0.72, close-zoom 1.02)
@@ -2797,7 +2826,7 @@ function renderSVGMap() {
       }
       if (!spot) {
         spot = [mx, my];
-        placedLabels.push({ cx: mx, cy: my, w: lw, h: lh, isSub: false, tier: 1 });
+        pushCenteredBox(mx, my, lw, lh, false, 1);
       }
     }
     const lbg = isOpen ? '#B91C1C' : '#FFFBEB';
@@ -2825,7 +2854,7 @@ function renderSVGMap() {
     }
     if (!spot) {
       spot = [lg.x, lg.y];
-      placedLabels.push({ cx: lg.x, cy: lg.y, w, h, isSub: false, tier: 1 });
+      pushCenteredBox(lg.x, lg.y, w, h, false, 1);
     }
     appendTierLabel(1, `
       <g class="hit-pin lbl-t1" data-type="lodge" data-id="${lg.id}" transform="translate(${spot[0]},${spot[1]})">
@@ -2853,7 +2882,7 @@ function renderSVGMap() {
     }
   });
 
-  // 3d. Tier 1: Open & Snowmaking Trail Labels (try many points along run before deferring to Tier 2)
+  // 3d. Tier 1: Open & Snowmaking Trail Labels (icon welded to trail, tests right & left sides)
   const openTrails = r.trails
     .filter(t => (t.status === 'OPEN' || (t.status === 'SNOWMAKING' && !openOnlyMode)) && matchesDiffFilter(t.diff))
     .sort((a, b) => segLength(trailPrimarySeg(b)) - segLength(trailPrimarySeg(a)));
@@ -2864,18 +2893,12 @@ function renderSVGMap() {
   openTrails.forEach(t => {
     const spots = trailCandidateSpots(t, trailFracs);
     if (spots.length === 0) return;
-    const labelTxt = t.status === 'SNOWMAKING' ? `❄ ${t.name}` : t.name;
-    const iconW = t.diff === 'DOUBLE_BLACK' ? 16 : 12;
-    const w = labelTxt.length * 5.7 + iconW + 4;
-    let chosen = null;
-    for (const sp of spots) {
-      if (tryPlaceTier(sp[0], sp[1], w, 14, T1_MAIN, T1_SUB, false, 3, 1)) { chosen = sp; break; }
-    }
-    if (chosen) appendTierLabel(1, renderOpenTrailLabel(t, chosen, 1));
+    const hit = tryPlaceTrail(t, spots, true, T1_MAIN, T1_SUB, 2.5, 1);
+    if (hit) appendTierLabel(1, renderOpenTrailLabel(t, hit.sp, hit.side, 1));
     else t2OpenTrails.push(t);
   });
 
-  // 3e. Tier 1: Closed Lifts & Closed Trails (fit as many as cleanly possible at overview without overlapping!)
+  // 3e. Tier 1: Closed Lifts & Closed Trails (maximize overview coverage with zero overlap!)
   const t2ClosedLifts = [];
   const t3ClosedLifts = [];
   const t2ClosedTrails = [];
@@ -2892,7 +2915,7 @@ function renderSVGMap() {
         for (const f of liftFracs) {
           const sx = Math.round(p0[0] + (p1[0] - p0[0]) * f);
           const sy = Math.round(p0[1] + (p1[1] - p0[1]) * f);
-          if (tryPlaceTier(sx, sy, lw, 13, T1_MAIN, T1_SUB, true, 3, 1)) { chosen = [sx, sy]; break; }
+          if (tryPlaceTier(sx, sy, lw, 13, T1_MAIN, T1_SUB, true, 2.5, 1)) { chosen = [sx, sy]; break; }
         }
         if (chosen) appendTierLabel(1, renderClosedLiftLabel(l, chosen, 1));
         else t2ClosedLifts.push(l);
@@ -2905,13 +2928,8 @@ function renderSVGMap() {
     closedTrails.forEach(t => {
       const spots = trailCandidateSpots(t, trailFracs);
       if (spots.length === 0) return;
-      const iconW = t.diff === 'DOUBLE_BLACK' ? 13 : 10;
-      const w = t.name.length * 4.8 + iconW + 3;
-      let chosen = null;
-      for (const sp of spots) {
-        if (tryPlaceTier(sp[0], sp[1], w, 12.5, T1_MAIN, T1_SUB, true, 3, 1)) { chosen = sp; break; }
-      }
-      if (chosen) appendTierLabel(1, renderClosedTrailLabel(t, chosen, 1));
+      const hit = tryPlaceTrail(t, spots, false, T1_MAIN, T1_SUB, 2.5, 1);
+      if (hit) appendTierLabel(1, renderClosedTrailLabel(t, hit.sp, hit.side, 1));
       else t2ClosedTrails.push(t);
     });
   }
@@ -2919,14 +2937,8 @@ function renderSVGMap() {
   // 3f. Tier 2 (fades in right away on first zoom step cam.s >= 0.72)
   t2OpenTrails.forEach(t => {
     const spots = trailCandidateSpots(t, trailFracs);
-    const labelTxt = t.status === 'SNOWMAKING' ? `❄ ${t.name}` : t.name;
-    const iconW = t.diff === 'DOUBLE_BLACK' ? 16 : 12;
-    const w = labelTxt.length * 5.7 + iconW + 4;
-    let chosen = null;
-    for (const sp of spots) {
-      if (tryPlaceTier(sp[0], sp[1], w, 14, T2_MAIN, T2_SUB, false, 2.5, 2)) { chosen = sp; break; }
-    }
-    if (chosen) appendTierLabel(2, renderOpenTrailLabel(t, chosen, 2));
+    const hit = tryPlaceTrail(t, spots, true, T2_MAIN, T2_SUB, 2, 2);
+    if (hit) appendTierLabel(2, renderOpenTrailLabel(t, hit.sp, hit.side, 2));
     else t3OpenTrails.push(t);
   });
 
@@ -2937,7 +2949,7 @@ function renderSVGMap() {
     for (const f of liftFracs) {
       const sx = Math.round(p0[0] + (p1[0] - p0[0]) * f);
       const sy = Math.round(p0[1] + (p1[1] - p0[1]) * f);
-      if (tryPlaceTier(sx, sy, lw, 13, T2_MAIN, T2_SUB, true, 2.5, 2)) { chosen = [sx, sy]; break; }
+      if (tryPlaceTier(sx, sy, lw, 13, T2_MAIN, T2_SUB, true, 2, 2)) { chosen = [sx, sy]; break; }
     }
     if (chosen) appendTierLabel(2, renderClosedLiftLabel(l, chosen, 2));
     else t3ClosedLifts.push(l);
@@ -2945,27 +2957,16 @@ function renderSVGMap() {
 
   t2ClosedTrails.forEach(t => {
     const spots = trailCandidateSpots(t, trailFracs);
-    const iconW = t.diff === 'DOUBLE_BLACK' ? 13 : 10;
-    const w = t.name.length * 4.8 + iconW + 3;
-    let chosen = null;
-    for (const sp of spots) {
-      if (tryPlaceTier(sp[0], sp[1], w, 12.5, T2_MAIN, T2_SUB, true, 2.5, 2)) { chosen = sp; break; }
-    }
-    if (chosen) appendTierLabel(2, renderClosedTrailLabel(t, chosen, 2));
+    const hit = tryPlaceTrail(t, spots, false, T2_MAIN, T2_SUB, 2, 2);
+    if (hit) appendTierLabel(2, renderClosedTrailLabel(t, hit.sp, hit.side, 2));
     else t3ClosedTrails.push(t);
   });
 
   // 3g. Tier 3 (fades in at cam.s >= 1.02 — reveals the last tightly-packed micro-trails)
   t3OpenTrails.forEach(t => {
     const spots = trailCandidateSpots(t, trailFracs);
-    const labelTxt = t.status === 'SNOWMAKING' ? `❄ ${t.name}` : t.name;
-    const iconW = t.diff === 'DOUBLE_BLACK' ? 16 : 12;
-    const w = labelTxt.length * 5.7 + iconW + 4;
-    let chosen = null;
-    for (const sp of spots) {
-      if (tryPlaceTier(sp[0], sp[1], w, 14, T3_MAIN, T3_SUB, false, 2, 3)) { chosen = sp; break; }
-    }
-    if (chosen) appendTierLabel(3, renderOpenTrailLabel(t, chosen, 3));
+    const hit = tryPlaceTrail(t, spots, true, T3_MAIN, T3_SUB, 1.5, 3);
+    if (hit) appendTierLabel(3, renderOpenTrailLabel(t, hit.sp, hit.side, 3));
   });
 
   t3ClosedLifts.forEach(l => {
@@ -2975,20 +2976,15 @@ function renderSVGMap() {
     for (const f of liftFracs) {
       const sx = Math.round(p0[0] + (p1[0] - p0[0]) * f);
       const sy = Math.round(p0[1] + (p1[1] - p0[1]) * f);
-      if (tryPlaceTier(sx, sy, lw, 13, T3_MAIN, T3_SUB, true, 2, 3)) { chosen = [sx, sy]; break; }
+      if (tryPlaceTier(sx, sy, lw, 13, T3_MAIN, T3_SUB, true, 1.5, 3)) { chosen = [sx, sy]; break; }
     }
     if (chosen) appendTierLabel(3, renderClosedLiftLabel(l, chosen, 3));
   });
 
   t3ClosedTrails.forEach(t => {
     const spots = trailCandidateSpots(t, trailFracs);
-    const iconW = t.diff === 'DOUBLE_BLACK' ? 13 : 10;
-    const w = t.name.length * 4.8 + iconW + 3;
-    let chosen = null;
-    for (const sp of spots) {
-      if (tryPlaceTier(sp[0], sp[1], w, 12.5, T3_MAIN, T3_SUB, true, 2, 3)) { chosen = sp; break; }
-    }
-    if (chosen) appendTierLabel(3, renderClosedTrailLabel(t, chosen, 3));
+    const hit = tryPlaceTrail(t, spots, false, T3_MAIN, T3_SUB, 1.5, 3);
+    if (hit) appendTierLabel(3, renderClosedTrailLabel(t, hit.sp, hit.side, 3));
   });
 
   // Paint Tier 3 -> Tier 2 -> Tier 1 so active lifts, lodges & open trails always sit on top
