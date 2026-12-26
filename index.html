@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ski Map">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#9EC3E6">
+<meta name="theme-color" content="#E2EEEB">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -15,10 +15,10 @@
 <style>
   :root {
     --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --glass-bg: rgba(255, 255, 255, 0.80);
-    --glass-strong: rgba(255, 255, 255, 0.92);
-    --glass-border: rgba(0, 0, 0, 0.08);
-    --glass-highlight: rgba(255, 255, 255, 0.72);
+    --glass-bg: rgba(255, 255, 255, 0.86);
+    --glass-strong: rgba(255, 255, 255, 0.94);
+    --glass-border: rgba(15, 23, 42, 0.09);
+    --glass-highlight: rgba(255, 255, 255, 0.85);
     --fill-subtle: rgba(118, 118, 128, 0.11);
     --fill-hover: rgba(118, 118, 128, 0.16);
     --label-primary: #1D1D1F;
@@ -60,7 +60,7 @@
     height: 100dvh;
     overflow: hidden;
     overscroll-behavior: none;
-    background: #B9D4EC;
+    background: #E2EEEB;
     font-family: var(--font-sans);
     color: var(--label-primary);
     -webkit-font-smoothing: antialiased;
@@ -80,7 +80,7 @@
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     cursor: grab;
-    background: linear-gradient(180deg, #9EC3E6 0%, #CBE0F4 44%, #E6EFF8 100%);
+    background: radial-gradient(ellipse 85% 75% at 46% 42%, #ECF5F3 0%, #E2EEEB 58%, #D8E7E3 100%);
   }
   #map-stage:active { cursor: grabbing; }
 
@@ -98,6 +98,7 @@
     display: block;
     width: 2000px;
     height: 1100px;
+    overflow: visible;
   }
 
   /* Animated open lift cable & snowmaking pulse */
@@ -2085,7 +2086,32 @@ function fitBox(box, animate = true) {
 function fitFullMountain(animate = true) {
   activeFacePill = 'ALL';
   highlightFacePills();
-  fitBox({ x: 30, y: 65, w: 1940, h: 980 }, animate);
+  const r = RESORTS[activeResortId];
+  let minX = MAP_W, minY = MAP_H, maxX = 0, maxY = 0;
+  if (r) {
+    (r.trails || []).forEach(t => trailSegments(t).forEach(seg => seg.forEach(([x, y]) => {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    })));
+    (r.lifts || []).forEach(l => (l.pts || []).forEach(([x, y]) => {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }));
+    (r.lodges || []).forEach(lg => {
+      if (lg.x < minX) minX = lg.x; if (lg.x > maxX) maxX = lg.x;
+      if (lg.y < minY) minY = lg.y; if (lg.y > maxY) maxY = lg.y;
+    });
+  }
+  if (maxX > minX && maxY > minY) {
+    const padX = 72, padTop = 76, padBot = 58;
+    const x = Math.max(0, minX - padX);
+    const y = Math.max(0, minY - padTop);
+    const w = Math.min(MAP_W - x, (maxX - minX) + padX * 2);
+    const h = Math.min(MAP_H - y, (maxY - minY) + padTop + padBot);
+    fitBox({ x, y, w, h }, animate);
+  } else {
+    fitBox({ x: 30, y: 65, w: 1940, h: 980 }, animate);
+  }
 }
 
 function toggleLegend(show) {
@@ -2329,45 +2355,46 @@ function trailPrimarySeg(t) {
 }
 
 function buildMountainTerrainSVG(r) {
-  let out = '';
+  let terrain = '';
 
-  // 1. Real 3D DEM NW-sunlit alpine hillshade terrain (seamless across entire 2000x1100 canvas!)
+  // 1. Real 3D DEM NW-sunlit alpine hillshade terrain (feathered smoothly into the full-bleed stage!)
   if (r.hillshade) {
-    out += `<image href="${r.hillshade}" x="0" y="0" width="2000" height="1100" preserveAspectRatio="none"/>`;
-  } else {
-    out += `<rect width="2000" height="1100" fill="#E8F0F6"/>`;
+    terrain += `<image href="${r.hillshade}" x="0" y="0" width="2000" height="1100" preserveAspectRatio="none"/>`;
   }
 
   // 2. Real Marching-Squares topographic elevation contours (every 150' minor, 600' major index)
   if (r.contoursMinor) {
-    out += `<path d="${r.contoursMinor}" fill="none" stroke="#4A6B82" stroke-width="0.9" stroke-opacity="0.16" stroke-linejoin="round"/>`;
+    terrain += `<path d="${r.contoursMinor}" fill="none" stroke="#4A6B82" stroke-width="0.9" stroke-opacity="0.16" stroke-linejoin="round"/>`;
   }
   if (r.contoursMajor) {
-    out += `<path d="${r.contoursMajor}" fill="none" stroke="#3B5B73" stroke-width="1.4" stroke-opacity="0.28" stroke-linejoin="round"/>`;
+    terrain += `<path d="${r.contoursMajor}" fill="none" stroke="#3B5B73" stroke-width="1.4" stroke-opacity="0.28" stroke-linejoin="round"/>`;
   }
 
   // 3. Real OSM Snowmaking Ponds & Waterbodies
   if (Array.isArray(r.water) && r.water.length > 0) {
-    out += '<g>';
+    terrain += '<g>';
     r.water.forEach(pts => {
       const d = 'M' + pts.map(p => p.join(',')).join(' L') + ' Z';
-      out += `<path d="${d}" fill="#93C5FD" fill-opacity="0.62" stroke="#3B82F6" stroke-width="1.1" stroke-opacity="0.45"/>`;
+      terrain += `<path d="${d}" fill="#93C5FD" fill-opacity="0.62" stroke="#3B82F6" stroke-width="1.1" stroke-opacity="0.45"/>`;
     });
-    out += '</g>';
+    terrain += '</g>';
   }
 
   // 4. Real OSM Access Roads (subtle cartographic roads)
   if (Array.isArray(r.roads) && r.roads.length > 0) {
-    out += '<g opacity="0.52">';
+    terrain += '<g opacity="0.52">';
     r.roads.forEach(pts => {
       const d = smoothPath(pts);
-      out += `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/>`;
-      out += `<path d="${d}" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="6 5" stroke-linecap="round"/>`;
+      terrain += `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round"/>`;
+      terrain += `<path d="${d}" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="6 5" stroke-linecap="round"/>`;
     });
-    out += '</g>';
+    terrain += '</g>';
   }
 
-  // 5. Crisp Apple Maps-style Face Area Headers (counter-scaled haloed uppercase slate)
+  // Soft 4-sided feathered mask dissolves outer hillshade & contour edges invisibly into #map-stage
+  let out = `<g mask="url(#topoFadeX)"><g mask="url(#topoFadeY)">${terrain}</g></g>`;
+
+  // 5. Crisp Apple Maps-style Face Area Headers (counter-scaled haloed uppercase slate, unmasked)
   if (r.faceBoxes) {
     out += '<g font-weight="800" letter-spacing="2.2" text-anchor="middle" fill="#334155" opacity="0.76">';
     Object.entries(r.faceBoxes).forEach(([fname, box]) => {
@@ -2498,7 +2525,7 @@ function renderSVGMap() {
     const csf = isSub ? sfSub : sfMain;
     const hw = (w * csf) / 2;
     const hh = (h * csf) / 2;
-    if (cx - hw < 20 || cx + hw > MAP_W - 20 || cy - hh < 34 || cy + hh > MAP_H - 42) return false;
+    if (cx - hw < 16 || cx + hw > MAP_W - 16 || cy - hh < 28 || cy + hh > MAP_H - 18) return false;
     for (let i = 0; i < placedLabels.length; i++) {
       const b = placedLabels[i];
       if (b.tier > tier) continue;
@@ -2576,7 +2603,7 @@ function renderSVGMap() {
     `;
   }
 
-  const pillNudges = [[0, 0], [0, -22], [0, 22], [46, 0], [-46, 0], [0, -40], [0, 40], [58, -22], [-58, -22], [58, 22], [-58, 22]];
+  const pillNudges = [[0, 0], [0, -24], [0, 24], [0, -40], [0, 40], [0, 58], [0, -58], [52, 0], [-52, 0], [96, 0], [-96, 0], [140, 0], [-140, 0], [198, 0], [-198, 0], [68, -24], [-68, -24], [68, 24], [-68, 24], [116, -22], [-116, -22]];
   const trailFracs = [0.5, 0.35, 0.65, 0.22, 0.78, 0.12, 0.88, 0.42, 0.58];
   const liftFracs = [0.5, 0.34, 0.66, 0.2, 0.8, 0.12, 0.88];
 
@@ -2804,15 +2831,15 @@ function renderSVGMap() {
   const vertDrop = (r.summitFt - r.baseFt).toLocaleString();
   const northDeg = r.northDeg || 0;
   const cartouche = `
-    <g transform="translate(1928, 76)" opacity="0.80">
-      <circle cx="0" cy="0" r="22" fill="rgba(255,255,255,0.82)" stroke="#94A3B8" stroke-width="1"/>
+    <g transform="translate(1848, 86)" opacity="0.80">
+      <circle cx="0" cy="0" r="22" fill="rgba(255,255,255,0.86)" stroke="#94A3B8" stroke-width="1"/>
       <g transform="rotate(${northDeg})">
         <polygon points="0,-15 3.8,-2 0,-4.5 -3.8,-2" fill="#DC2626"/>
         <polygon points="0,15 3.8,2 0,4.5 -3.8,2" fill="#64748B"/>
         <text x="0" y="-17.5" text-anchor="middle" font-size="8" font-weight="800" fill="#1D1D1F">N</text>
       </g>
     </g>
-    <g transform="translate(420, 1044)" opacity="0.78">
+    <g transform="translate(420, 1054)" opacity="0.72">
       <text x="0" y="0" font-size="10.5" font-weight="650" fill="#475569" style="paint-order:stroke;stroke:#FFFFFF;stroke-width:3px;">${r.fullName} • Summit ${r.summitFt.toLocaleString()}' • Base ${r.baseFt.toLocaleString()}' • Vertical ${vertDrop}' • Contours 150' • © OpenStreetMap</text>
     </g>
   `;
@@ -2822,8 +2849,25 @@ function renderSVGMap() {
       <filter id="pillShadow" x="-15%" y="-25%" width="130%" height="165%">
         <feDropShadow dx="0" dy="1.4" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.16"/>
       </filter>
+      <linearGradient id="topoFadeXGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#000"/>
+        <stop offset="7%" stop-color="#fff"/>
+        <stop offset="93%" stop-color="#fff"/>
+        <stop offset="100%" stop-color="#000"/>
+      </linearGradient>
+      <linearGradient id="topoFadeYGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#000"/>
+        <stop offset="9%" stop-color="#fff"/>
+        <stop offset="91%" stop-color="#fff"/>
+        <stop offset="100%" stop-color="#000"/>
+      </linearGradient>
+      <mask id="topoFadeX" maskUnits="userSpaceOnUse" x="0" y="0" width="2000" height="1100">
+        <rect x="0" y="0" width="2000" height="1100" fill="url(#topoFadeXGrad)"/>
+      </mask>
+      <mask id="topoFadeY" maskUnits="userSpaceOnUse" x="0" y="0" width="2000" height="1100">
+        <rect x="0" y="0" width="2000" height="1100" fill="url(#topoFadeYGrad)"/>
+      </mask>
     </defs>
-    <rect width="2000" height="1100" fill="#E6EFF6"/>
     ${buildMountainTerrainSVG(r)}
     <g>${closedSVG}</g>
     <g>${openUnderSVG}</g>
