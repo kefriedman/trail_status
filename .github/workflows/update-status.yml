@@ -34,12 +34,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build _site with Icecoast public key
+      - name: Build _site with Icecoast public key and PWA assets
         env:
           NUXT_PUBLIC_ICECOAST_API_KEY: ${{ secrets.NUXT_PUBLIC_ICECOAST_API_KEY }}
         run: |
           python3 -c '
-          import os, pathlib
+          import os, pathlib, shutil
           key = os.environ.get("NUXT_PUBLIC_ICECOAST_API_KEY", "").strip()
           if not key:
               raise SystemExit("Missing NUXT_PUBLIC_ICECOAST_API_KEY GitHub Actions secret.")
@@ -52,7 +52,11 @@ jobs:
               html.replace("__ICECOAST_PUBLIC_KEY__", key, 1),
               encoding="utf-8",
           )
-          print("Built _site/index.html for live on-demand Icecoast fetching.")
+          for asset in ("manifest.webmanifest", "sw.js", "apple-touch-icon.png", "icon-192.png", "icon-512.png"):
+              p = pathlib.Path(asset)
+              if p.is_file():
+                  shutil.copy2(p, out_dir / asset)
+          print("Built _site/ with PWA assets for live on-demand Icecoast fetching.")
           '
 
       - name: Upload Pages artifact
