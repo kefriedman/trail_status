@@ -149,7 +149,7 @@
     transform-origin: 0 0;
     transform: scale(var(--hdr-scale, 1));
   }
-  .lbl-t2, .lbl-t3 {
+  .lbl-t2, .lbl-t3, .lbl-t4 {
     opacity: 0;
     pointer-events: none;
   }
@@ -159,6 +159,12 @@
   }
   #map-svg.zoom-close .lbl-t2,
   #map-svg.zoom-close .lbl-t3 {
+    opacity: 1;
+    pointer-events: all;
+  }
+  #map-svg.zoom-detail .lbl-t2,
+  #map-svg.zoom-detail .lbl-t3,
+  #map-svg.zoom-detail .lbl-t4 {
     opacity: 1;
     pointer-events: all;
   }
@@ -2170,14 +2176,15 @@ function applyTransform() {
   layer.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.s})`;
   if (Math.abs(cam.s - lastAppliedScale) > 0.002) {
     lastAppliedScale = cam.s;
-    const lblScale = Math.min(1.92, Math.max(0.48, 1.06 / cam.s));
-    const lblSubScale = Math.min(1.52, Math.max(0.48, 0.92 / cam.s));
+    const lblScale = Math.min(1.92, Math.max(0.42, 1.06 / cam.s));
+    const lblSubScale = Math.min(1.52, Math.max(0.42, 0.92 / cam.s));
     const hdrScale = Math.min(1.58, Math.max(0.65, 1.02 / cam.s));
     layer.style.setProperty('--lbl-scale', lblScale.toFixed(3));
     layer.style.setProperty('--lbl-sub-scale', lblSubScale.toFixed(3));
     layer.style.setProperty('--hdr-scale', hdrScale.toFixed(3));
     mapSvg.classList.toggle('zoom-mid', cam.s >= 0.72);
     mapSvg.classList.toggle('zoom-close', cam.s >= 1.02);
+    mapSvg.classList.toggle('zoom-detail', cam.s >= 1.50);
   }
 }
 
@@ -2714,11 +2721,13 @@ function renderSVGMap() {
   let labelsT1SVG = '';
   let labelsT2SVG = '';
   let labelsT3SVG = '';
+  let labelsT4SVG = '';
 
   function appendTierLabel(tier, markup) {
     if (tier === 1) labelsT1SVG += markup;
     else if (tier === 2) labelsT2SVG += markup;
-    else labelsT3SVG += markup;
+    else if (tier === 3) labelsT3SVG += markup;
+    else labelsT4SVG += markup;
   }
 
   function trailCandidateSpots(t, fracs) {
@@ -2803,10 +2812,11 @@ function renderSVGMap() {
   const trailFracs = [0.5, 0.36, 0.64, 0.24, 0.76, 0.14, 0.86, 0.43, 0.57, 0.30, 0.70];
   const liftFracs = [0.5, 0.34, 0.66, 0.2, 0.8, 0.12, 0.88];
 
-  // Tier scale factors (match actual rendered CSS scales at overview, mid-zoom 0.72, close-zoom 1.02)
+  // Tier scale factors (match actual rendered CSS scales at overview, mid 0.72, close 1.02, detail 1.50)
   const T1_MAIN = 1.62, T1_SUB = 1.38;
   const T2_MAIN = 1.24, T2_SUB = 1.08;
   const T3_MAIN = 0.86, T3_SUB = 0.76;
+  const T4_MAIN = 0.56, T4_SUB = 0.48;
 
   // 3a. Tier 1: Open & Scheduled Lift pills (priority capsules)
   visibleLifts.filter(x => x.isOpen || x.isMaint).forEach(({ l, isOpen }) => {
@@ -2866,7 +2876,8 @@ function renderSVGMap() {
     `);
   });
 
-  // 3c. Tier 1: Real OSM Mountain Peaks
+  // 3c. Tier 1: Real OSM Mountain Peaks (overflows to Tier 4 if near another peak/lodge)
+  const t4Peaks = [];
   (r.peaks || []).forEach(pk => {
     const txt = pk.eleFt ? `▲ ${pk.name} ${pk.eleFt.toLocaleString()}'` : `▲ ${pk.name}`;
     const w = Math.max(76, txt.length * 5.6 + 10);
@@ -2879,6 +2890,8 @@ function renderSVGMap() {
           </g>
         </g>
       `);
+    } else {
+      t4Peaks.push({ pk, txt, w, py });
     }
   });
 
@@ -2962,11 +2975,16 @@ function renderSVGMap() {
     else t3ClosedTrails.push(t);
   });
 
-  // 3g. Tier 3 (fades in at cam.s >= 1.02 — reveals the last tightly-packed micro-trails)
+  // 3g. Tier 3 (fades in at cam.s >= 1.02 — reveals tightly-packed micro-trails)
+  const t4OpenTrails = [];
+  const t4ClosedLifts = [];
+  const t4ClosedTrails = [];
+
   t3OpenTrails.forEach(t => {
     const spots = trailCandidateSpots(t, trailFracs);
     const hit = tryPlaceTrail(t, spots, true, T3_MAIN, T3_SUB, 1.5, 3);
     if (hit) appendTierLabel(3, renderOpenTrailLabel(t, hit.sp, hit.side, 3));
+    else t4OpenTrails.push(t);
   });
 
   t3ClosedLifts.forEach(l => {
@@ -2979,16 +2997,65 @@ function renderSVGMap() {
       if (tryPlaceTier(sx, sy, lw, 13, T3_MAIN, T3_SUB, true, 1.5, 3)) { chosen = [sx, sy]; break; }
     }
     if (chosen) appendTierLabel(3, renderClosedLiftLabel(l, chosen, 3));
+    else t4ClosedLifts.push(l);
   });
 
   t3ClosedTrails.forEach(t => {
     const spots = trailCandidateSpots(t, trailFracs);
     const hit = tryPlaceTrail(t, spots, false, T3_MAIN, T3_SUB, 1.5, 3);
     if (hit) appendTierLabel(3, renderClosedTrailLabel(t, hit.sp, hit.side, 3));
+    else t4ClosedTrails.push(t);
   });
 
-  // Paint Tier 3 -> Tier 2 -> Tier 1 so active lifts, lodges & open trails always sit on top
-  const labelsSVG = labelsT3SVG + labelsT2SVG + labelsT1SVG;
+  // 3h. Tier 4 (fades in at cam.s >= 1.50 — reveals 100% of remaining micro-trails, base carpets & peaks)
+  t4Peaks.forEach(({ pk, txt, w, py }) => {
+    if (tryPlaceTier(pk.x, py, w, 16, T4_MAIN, T4_SUB, false, 1, 4) || tryPlaceTier(pk.x, py - 12, w, 16, 0.42, 0.42, false, 0.5, 4)) {
+      appendTierLabel(4, `
+        <g class="lbl-t4" transform="translate(${pk.x},${py})">
+          <g class="lbl-s">
+            <text x="0" y="3.6" text-anchor="middle" font-size="10.6" font-weight="800" fill="#1E293B" style="paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round;">${txt}</text>
+          </g>
+        </g>
+      `);
+    }
+  });
+
+  t4OpenTrails.forEach(t => {
+    const spots = trailCandidateSpots(t, trailFracs);
+    const hit = tryPlaceTrail(t, spots, true, T4_MAIN, T4_SUB, 1, 4)
+      || tryPlaceTrail(t, spots, true, 0.42, 0.42, 0, 4)
+      || (spots.length ? { sp: spots[0], side: 'right' } : null);
+    if (hit) appendTierLabel(4, renderOpenTrailLabel(t, hit.sp, hit.side, 4));
+  });
+
+  const carpetNudges = [[0, 0], [0, -9], [0, 9], [0, -18], [0, 18], [26, 0], [-26, 0], [0, -27], [0, 27], [38, -10], [-38, -10], [38, 10], [-38, 10]];
+  t4ClosedLifts.forEach(l => {
+    const [p0, p1] = l.pts;
+    const lw = l.name.length * 5.1 + 8;
+    const mx = Math.round((p0[0] + p1[0]) / 2), my = Math.round((p0[1] + p1[1]) / 2);
+    let chosen = null;
+    for (const [nx, ny] of carpetNudges) {
+      if (tryPlaceTier(mx + nx, my + ny, lw, 13, T4_MAIN, T4_SUB, true, 1, 4)) { chosen = [mx + nx, my + ny]; break; }
+    }
+    if (!chosen) {
+      for (const [nx, ny] of carpetNudges) {
+        if (tryPlaceTier(mx + nx, my + ny, lw, 13, 0.40, 0.38, true, 0.5, 4)) { chosen = [mx + nx, my + ny]; break; }
+      }
+    }
+    if (!chosen) chosen = [mx, my];
+    appendTierLabel(4, renderClosedLiftLabel(l, chosen, 4));
+  });
+
+  t4ClosedTrails.forEach(t => {
+    const spots = trailCandidateSpots(t, trailFracs);
+    const hit = tryPlaceTrail(t, spots, false, T4_MAIN, T4_SUB, 1, 4)
+      || tryPlaceTrail(t, spots, false, 0.40, 0.38, 0, 4)
+      || (spots.length ? { sp: spots[0], side: 'right' } : null);
+    if (hit) appendTierLabel(4, renderClosedTrailLabel(t, hit.sp, hit.side, 4));
+  });
+
+  // Paint Tier 4 -> Tier 3 -> Tier 2 -> Tier 1 so active lifts, lodges & open trails always sit on top
+  const labelsSVG = labelsT4SVG + labelsT3SVG + labelsT2SVG + labelsT1SVG;
 
   // Pass 4: True GPS Compass Rose & Minimal Cartouche
   const vertDrop = (r.summitFt - r.baseFt).toLocaleString();
