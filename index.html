@@ -1407,7 +1407,7 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
       </svg>
     </button>
-    <button id="open-only-btn" class="ctrl-btn ctrl-round ctrl-open-only" onclick="toggleOpenOnly()" title="Show Open Only" aria-label="Open Only">
+    <button id="open-only-btn" class="ctrl-btn ctrl-round ctrl-open-only" onclick="toggleOpenOnly()" title="Show Open Trails, Open &amp; Scheduled Lifts" aria-label="Open Only">
       OPEN
     </button>
     <button class="ctrl-btn ctrl-round" onclick="toggleLegend(true)" title="Map Legend" aria-label="Map Legend" style="font-size:14px;">
@@ -2808,8 +2808,9 @@ function renderSVGMap() {
   let liftsSVG = '';
   r.lifts.forEach(l => {
     const isOpen = l.status === 'OPEN';
-    const isMaint = l.status === 'MAINTENANCE' || l.status === 'SCHEDULED';
-    if (openOnlyMode && !isOpen) return;
+    const isScheduled = l.status === 'SCHEDULED';
+    const isMaint = l.status === 'MAINTENANCE' || isScheduled;
+    if (openOnlyMode && !isOpen && !isScheduled) return;
     const [p0, p1] = l.pts;
     const mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
     const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
