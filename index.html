@@ -1251,16 +1251,26 @@
   .ss-rating-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     padding: 4px 10px;
     border-radius: 9px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     border: 1.5px solid #2563EB;
     background: rgba(37, 99, 235, 0.08);
     color: var(--label-primary);
   }
-  .ss-rating-pill strong { font-weight: 800; font-size: 13.5px; }
+  .ss-rating-prefix {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--label-secondary);
+    padding-right: 4px;
+    margin-right: 1px;
+    border-right: 1px solid rgba(60, 60, 67, 0.18);
+  }
+  .ss-rating-pill strong { font-weight: 800; font-size: 13px; }
   .ss-rating-pill.ss-g { border-color: #22A047; background: rgba(34, 160, 71, 0.10); }
   .ss-rating-pill.ss-b { border-color: #2563EB; background: rgba(37, 99, 235, 0.09); }
   .ss-rating-pill.ss-k { border-color: #1D1D1F; background: rgba(29, 29, 31, 0.08); }
@@ -4555,8 +4565,8 @@ function renderTrailSteepSeekerHTML(prof, resortId) {
   return `
     ${buildSteepSeekerChartHTML(prof.e, prof.m || 0, false)}
     <div class="ss-summary-row">
-      <span class="ss-rating-pill ss-${prof.c}" title="Steep Seeker standardized difficulty score">
-        ${band.sym}<strong>${prof.d}</strong><span>${band.label}</span>
+      <span class="ss-rating-pill ss-${prof.c}" title="Steep Seeker standardized difficulty score (independent of resort trail rating)">
+        <span class="ss-rating-prefix">SteepSeeker Difficulty</span>${band.sym}<strong>${prof.d}</strong><span>${band.label}</span>
       </span>
       ${lenStr ? `<span class="ss-stat-inline"><strong>${lenStr}</strong> long${miStr}</span>` : ''}
       ${prof.v ? `<span class="ss-stat-inline">↓ <strong>${prof.v.toLocaleString()} ft</strong> vert</span>` : ''}
