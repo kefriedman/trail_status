@@ -776,10 +776,45 @@
     background: rgba(255, 255, 255, 0.14);
     border-radius: 11px;
     padding: 7px 10px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
   }
-  .wx-elev-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.78; }
-  .wx-elev-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
-  .wx-elev-sub { font-size: 10.5px; opacity: 0.82; margin-top: 1px; }
+  .wx-elev-box.active {
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.65);
+  }
+  .wx-elev-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.82; }
+  .wx-elev-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .wx-elev-sub { font-size: 10px; opacity: 0.86; margin-top: 1px; line-height: 1.3; }
+
+  .wx-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    background: var(--fill-subtle);
+    padding: 3px;
+    border-radius: 11px;
+    margin-bottom: 10px;
+  }
+  .wx-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--label-secondary);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .wx-seg-btn.active {
+    background: var(--white);
+    color: var(--label-primary);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
 
   .wx-metrics {
     display: grid;
@@ -793,8 +828,8 @@
     padding: 9px 10px;
   }
   .wx-metric-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.35px; color: var(--label-tertiary); }
-  .wx-metric-val { font-size: 15px; font-weight: 700; color: var(--label-primary); margin-top: 2px; letter-spacing: -0.2px; }
-  .wx-metric-sub { font-size: 10.5px; color: var(--label-secondary); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wx-metric-val { font-size: 14.5px; font-weight: 700; color: var(--label-primary); margin-top: 2px; letter-spacing: -0.2px; }
+  .wx-metric-sub { font-size: 10px; color: var(--label-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .wx-card {
     background: var(--fill-subtle);
@@ -802,50 +837,112 @@
     padding: 11px 12px;
     margin-bottom: 10px;
   }
+  .wx-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
   .wx-card-title {
     font-size: 10.5px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.45px;
     color: var(--label-tertiary);
-    margin-bottom: 8px;
+    margin: 0;
+  }
+  .wx-pill-btn {
+    border: none;
+    background: var(--apple-blue-soft);
+    color: var(--apple-blue);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
   }
   .wx-hourly-strip {
     display: flex;
     gap: 6px;
     overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 2px;
+    scrollbar-width: thin;
+    padding-bottom: 4px;
   }
-  .wx-hourly-strip::-webkit-scrollbar { display: none; }
   .wx-hour-item {
     flex-shrink: 0;
-    min-width: 52px;
-    background: rgba(255, 255, 255, 0.72);
+    min-width: 64px;
+    background: rgba(255, 255, 255, 0.78);
     border-radius: 12px;
-    padding: 7px 5px;
+    padding: 7px 5px 6px;
     text-align: center;
+    border: 0.5px solid rgba(0, 0, 0, 0.05);
   }
-  .wx-hour-t { font-size: 10px; font-weight: 600; color: var(--label-secondary); }
-  .wx-hour-ic { font-size: 17px; margin: 3px 0 2px; line-height: 1.1; }
+  .wx-hour-item.has-snow { background: rgba(224, 242, 254, 0.85); border-color: rgba(0, 122, 255, 0.22); }
+  .wx-hour-item.has-rain { background: rgba(254, 243, 199, 0.72); border-color: rgba(217, 119, 6, 0.22); }
+  .wx-hour-day { font-size: 8.5px; font-weight: 800; color: var(--apple-blue); text-transform: uppercase; letter-spacing: 0.3px; min-height: 10px; }
+  .wx-hour-t { font-size: 10px; font-weight: 700; color: var(--label-secondary); }
+  .wx-hour-ic { font-size: 16px; margin: 2px 0 1px; line-height: 1.1; }
   .wx-hour-temp { font-size: 12.5px; font-weight: 700; color: var(--label-primary); }
-  .wx-hour-pop { font-size: 9.5px; font-weight: 700; color: var(--apple-blue); margin-top: 1px; min-height: 12px; }
+  .wx-hour-alt { font-size: 9.5px; font-weight: 600; color: var(--label-tertiary); margin-top: 1px; }
+  .wx-hour-pbar-wrap {
+    height: 18px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    margin: 3px 0 2px;
+  }
+  .wx-hour-pbar {
+    width: 10px;
+    border-radius: 3px 3px 1px 1px;
+    min-height: 2px;
+    background: rgba(60, 60, 67, 0.14);
+  }
+  .wx-hour-pbar.snow { background: linear-gradient(180deg, #0284C7, #38BDF8); }
+  .wx-hour-pbar.rain { background: linear-gradient(180deg, #D97706, #F59E0B); }
+  .wx-hour-qty { font-size: 9.5px; font-weight: 700; color: var(--apple-blue); line-height: 1.15; min-height: 12px; }
+  .wx-hour-qty.rain { color: #B45309; }
+  .wx-hour-qty.dry { color: var(--label-tertiary); font-weight: 500; }
+  .wx-hour-wind { font-size: 9px; font-weight: 600; color: var(--label-tertiary); margin-top: 1px; }
 
   .wx-day-row {
-    display: grid;
-    grid-template-columns: 44px 26px 52px 26px 1fr 28px;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 6px;
     border-bottom: 0.5px solid var(--separator);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  .wx-day-row:hover { background: rgba(255, 255, 255, 0.55); }
+  .wx-day-row.selected {
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 0 1.5px rgba(0, 122, 255, 0.45);
+  }
+  .wx-day-row:last-child { border-bottom: none; }
+  .wx-day-main {
+    display: grid;
+    grid-template-columns: 54px 24px 66px 26px 1fr 28px;
+    align-items: center;
+    gap: 5px;
     font-size: 12px;
   }
-  .wx-day-row:last-child { border-bottom: none; padding-bottom: 2px; }
-  .wx-day-name { font-weight: 700; color: var(--label-primary); }
-  .wx-day-ic { font-size: 16px; text-align: center; }
-  .wx-day-snow { font-size: 10.5px; font-weight: 700; color: var(--apple-blue); text-align: left; white-space: nowrap; }
-  .wx-day-lo { font-size: 11.5px; font-weight: 600; color: var(--label-tertiary); text-align: right; }
-  .wx-day-hi { font-size: 11.5px; font-weight: 700; color: var(--label-primary); text-align: right; }
+  .wx-day-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--label-secondary);
+    padding-left: 2px;
+  }
+  .wx-day-name { font-weight: 700; color: var(--label-primary); white-space: nowrap; }
+  .wx-day-ic { font-size: 15px; text-align: center; }
+  .wx-day-snow { font-size: 10px; font-weight: 700; color: var(--apple-blue); text-align: left; white-space: nowrap; }
+  .wx-day-snow.rain { color: #B45309; }
+  .wx-day-lo { font-size: 11px; font-weight: 600; color: var(--label-tertiary); text-align: right; }
+  .wx-day-hi { font-size: 11px; font-weight: 700; color: var(--label-primary); text-align: right; }
   .wx-bar-track {
     height: 5px;
     border-radius: 999px;
@@ -3125,6 +3222,63 @@ async function syncLiveStatus(resortId, force) {
 }
 
 const WEATHER_TTL_MS = 10 * 60 * 1000;
+let wxElevMode = 'summit'; // 'summit' | 'base'
+let wxSelectedDay = null;  // null = Next 48h, or 'YYYY-MM-DD' for any of the 16 days
+
+function parseOpenMeteoElevation(data) {
+  if (!data || !data.current) return null;
+  const cur = data.current;
+  const hourly = [];
+  if (data.hourly && Array.isArray(data.hourly.time)) {
+    for (let i = 0; i < data.hourly.time.length; i++) {
+      hourly.push({
+        time: data.hourly.time[i],
+        date: String(data.hourly.time[i]).slice(0, 10),
+        temp: Math.round(data.hourly.temperature_2m[i]),
+        feelsLike: Math.round(data.hourly.apparent_temperature[i]),
+        code: data.hourly.weather_code[i],
+        snowIn: Number(data.hourly.snowfall[i] || 0),
+        rainIn: Number(data.hourly.rain[i] || 0),
+        precipIn: Number(data.hourly.precipitation[i] || 0),
+        pop: Number(data.hourly.precipitation_probability[i] || 0),
+        wind: Math.round(data.hourly.wind_speed_10m[i] || 0),
+        gust: Math.round(data.hourly.wind_gusts_10m[i] || 0)
+      });
+    }
+  }
+  const daily = [];
+  if (data.daily && Array.isArray(data.daily.time)) {
+    for (let i = 0; i < data.daily.time.length; i++) {
+      daily.push({
+        date: data.daily.time[i],
+        code: data.daily.weather_code[i],
+        high: Math.round(data.daily.temperature_2m_max[i]),
+        low: Math.round(data.daily.temperature_2m_min[i]),
+        snowIn: Number(data.daily.snowfall_sum[i] || 0),
+        rainIn: Number(data.daily.rain_sum[i] || 0),
+        precipIn: Number(data.daily.precipitation_sum[i] || 0),
+        pop: Number(data.daily.precipitation_probability_max[i] || 0),
+        gustMax: Math.round(data.daily.wind_gusts_10m_max[i] || 0)
+      });
+    }
+  }
+  return {
+    curTime: String(cur.time || ''),
+    temp: Math.round(cur.temperature_2m),
+    feelsLike: Math.round(cur.apparent_temperature),
+    humidity: Math.round(cur.relative_humidity_2m),
+    code: cur.weather_code,
+    sky: wmoConditionText(cur.weather_code),
+    wind: Math.round(cur.wind_speed_10m),
+    gust: Math.round(cur.wind_gusts_10m),
+    dir: degToDir(cur.wind_direction_10m),
+    snowIn: Number(cur.snowfall || 0),
+    rainIn: Number(cur.rain || 0),
+    precipIn: Number(cur.precipitation || 0),
+    hourly,
+    daily
+  };
+}
 
 async function syncWeather(manual) {
   const r = RESORTS[activeResortId];
@@ -3134,13 +3288,14 @@ async function syncWeather(manual) {
   }
 
   const baseM = Math.round(r.baseFt * 0.3048);
-  const summitUrl = `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&elevation=${r.summitM}` +
-    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,snowfall` +
-    `&hourly=temperature_2m,weather_code,snowfall,precipitation_probability,wind_speed_10m` +
-    `&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max,wind_gusts_10m_max` +
-    `&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FNew_York&forecast_days=5`;
-  const baseUrl = `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&elevation=${baseM}` +
-    `&current=temperature_2m,apparent_temperature,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York`;
+  const commonParams =
+    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,snowfall,rain,precipitation` +
+    `&hourly=temperature_2m,apparent_temperature,weather_code,snowfall,rain,precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,rain_sum,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max` +
+    `&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FNew_York&forecast_days=16`;
+
+  const summitUrl = `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&elevation=${r.summitM}${commonParams}`;
+  const baseUrl = `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&elevation=${baseM}${commonParams}`;
   const nwsUrl = `https://api.weather.gov/alerts/active?point=${r.lat},${r.lon}`;
 
   const fetchJson = async (url, timeoutMs) => {
@@ -3157,50 +3312,16 @@ async function syncWeather(manual) {
   };
 
   const [summitRes, baseRes, nwsRes] = await Promise.allSettled([
-    fetchJson(summitUrl, 5500),
-    fetchJson(baseUrl, 4500),
+    fetchJson(summitUrl, 7000),
+    fetchJson(baseUrl, 7000),
     fetchJson(nwsUrl, 4500)
   ]);
 
-  const sData = summitRes.status === 'fulfilled' ? summitRes.value : null;
-  const bData = baseRes.status === 'fulfilled' ? baseRes.value : null;
+  const summit = parseOpenMeteoElevation(summitRes.status === 'fulfilled' ? summitRes.value : null);
+  const base = parseOpenMeteoElevation(baseRes.status === 'fulfilled' ? baseRes.value : null);
   const aData = nwsRes.status === 'fulfilled' ? nwsRes.value : null;
 
-  if (sData && sData.current) {
-    const cur = sData.current;
-    // Slice next 12 hours starting from current local hour
-    const hourly = [];
-    if (sData.hourly && Array.isArray(sData.hourly.time)) {
-      const curPrefix = String(cur.time || '').slice(0, 13);
-      let startIdx = sData.hourly.time.findIndex(t => t.slice(0, 13) >= curPrefix);
-      if (startIdx < 0) startIdx = 0;
-      for (let i = startIdx; i < Math.min(startIdx + 12, sData.hourly.time.length); i++) {
-        hourly.push({
-          time: sData.hourly.time[i],
-          temp: Math.round(sData.hourly.temperature_2m[i]),
-          code: sData.hourly.weather_code[i],
-          snowIn: Number(sData.hourly.snowfall[i] || 0),
-          pop: Number(sData.hourly.precipitation_probability[i] || 0),
-          wind: Math.round(sData.hourly.wind_speed_10m[i] || 0)
-        });
-      }
-    }
-
-    const daily = [];
-    if (sData.daily && Array.isArray(sData.daily.time)) {
-      for (let i = 0; i < sData.daily.time.length; i++) {
-        daily.push({
-          date: sData.daily.time[i],
-          code: sData.daily.weather_code[i],
-          high: Math.round(sData.daily.temperature_2m_max[i]),
-          low: Math.round(sData.daily.temperature_2m_min[i]),
-          snowIn: Number(sData.daily.snowfall_sum[i] || 0),
-          pop: Number(sData.daily.precipitation_probability_max[i] || 0),
-          gustMax: Math.round(sData.daily.wind_gusts_10m_max[i] || 0)
-        });
-      }
-    }
-
+  if (summit) {
     const alerts = [];
     if (aData && Array.isArray(aData.features)) {
       aData.features.forEach(f => {
@@ -3216,19 +3337,11 @@ async function syncWeather(manual) {
     }
 
     liveWeather[r.id] = {
-      temp: Math.round(cur.temperature_2m),
-      feelsLike: Math.round(cur.apparent_temperature),
-      humidity: Math.round(cur.relative_humidity_2m),
-      code: cur.weather_code,
-      sky: wmoConditionText(cur.weather_code),
-      wind: Math.round(cur.wind_speed_10m),
-      gust: Math.round(cur.wind_gusts_10m),
-      dir: degToDir(cur.wind_direction_10m),
-      baseTemp: bData && bData.current ? Math.round(bData.current.temperature_2m) : null,
-      baseFeels: bData && bData.current ? Math.round(bData.current.apparent_temperature) : null,
-      baseWind: bData && bData.current ? Math.round(bData.current.wind_speed_10m) : null,
-      hourly,
-      daily,
+      temp: summit.temp,
+      wind: summit.wind,
+      dir: summit.dir,
+      summit,
+      base: base || summit,
       alerts,
       cachedAt: Date.now(),
       time: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
@@ -3241,8 +3354,20 @@ async function syncWeather(manual) {
   }
 }
 
-function formatHourLabel(isoStr, idx) {
-  if (idx === 0) return 'Now';
+function setWxElev(mode) {
+  wxElevMode = mode === 'base' ? 'base' : 'summit';
+  renderWeatherTab();
+}
+
+function selectWxDay(dateStr) {
+  wxSelectedDay = (wxSelectedDay === dateStr) ? null : dateStr;
+  renderWeatherTab();
+  const hCard = document.getElementById('wx-hourly-card');
+  if (hCard && wxSelectedDay) hCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function formatHourLabel(isoStr, isNow) {
+  if (isNow) return 'Now';
   const m = String(isoStr || '').match(/T(\d{2}):/);
   if (!m) return '';
   const h = Number(m[1]);
@@ -3252,11 +3377,24 @@ function formatHourLabel(isoStr, idx) {
   return `${h - 12}p`;
 }
 
-function formatDayLabel(dateStr, idx) {
+function formatDayShort(dateStr, idx) {
   if (idx === 0) return 'Today';
   const [y, m, d] = String(dateStr || '').split('-').map(Number);
   if (!y || !m || !d) return dateStr;
-  return new Date(y, m - 1, d).toLocaleDateString([], { weekday: 'short' });
+  const dt = new Date(y, m - 1, d);
+  return `${dt.toLocaleDateString([], { weekday: 'short' })} ${d}`;
+}
+
+function formatFullDay(dateStr) {
+  const [y, m, d] = String(dateStr || '').split('-').map(Number);
+  if (!y || !m || !d) return dateStr;
+  return new Date(y, m - 1, d).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function formatPrecipTiny(val) {
+  if (typeof val !== 'number' || Number.isNaN(val) || val < 0.005) return '0"';
+  if (val < 0.1) return `${val.toFixed(2)}"`;
+  return `${val < 10 ? val.toFixed(1) : Math.round(val)}"`;
 }
 
 function renderWeatherTab() {
@@ -3265,14 +3403,14 @@ function renderWeatherTab() {
   const r = RESORTS[activeResortId];
   const w = liveWeather[r.id];
 
-  if (!w || !w.daily) {
+  if (!w || !w.summit || !w.summit.daily) {
     el.innerHTML = `
       <div class="wx-hero">
         <div class="wx-hero-top">
           <div>
             <div class="wx-temp-big">${r.weather.temp}°</div>
-            <div class="wx-sky-row">Loading live mountain weather…</div>
-            <div class="wx-feels">${r.summitFt.toLocaleString()}' Summit • ${r.weather.dir} ${r.weather.wind} mph</div>
+            <div class="wx-sky-row">Loading 16-day summit &amp; base forecast…</div>
+            <div class="wx-feels">${r.summitFt.toLocaleString()}' Summit &amp; ${r.baseFt.toLocaleString()}' Base</div>
           </div>
           <div class="wx-hero-icon">🏔️</div>
         </div>
@@ -3281,10 +3419,21 @@ function renderWeatherTab() {
     return;
   }
 
-  const today = w.daily[0];
-  const snow5d = w.daily.reduce((sum, d) => sum + (d.snowIn || 0), 0);
+  const sum = w.summit;
+  const bas = w.base || sum;
+  const isBase = wxElevMode === 'base';
+  const pri = isBase ? bas : sum;
+  const alt = isBase ? sum : bas;
+  const priLbl = isBase ? `Base ${r.baseFt.toLocaleString()}'` : `Summit ${r.summitFt.toLocaleString()}'`;
+  const altShort = isBase ? 'Sum' : 'Base';
+  const todayPri = pri.daily[0];
 
-  // NWS active alerts (if any)
+  const sumSnow7 = sum.daily.slice(0, 7).reduce((s, d) => s + d.snowIn, 0);
+  const sumSnow16 = sum.daily.reduce((s, d) => s + d.snowIn, 0);
+  const basSnow7 = bas.daily.slice(0, 7).reduce((s, d) => s + d.snowIn, 0);
+  const basSnow16 = bas.daily.reduce((s, d) => s + d.snowIn, 0);
+
+  // NWS active alerts
   const alertsHTML = (w.alerts || []).slice(0, 2).map(a => {
     const isSevere = /warning|extreme|severe/i.test(`${a.event} ${a.severity}`);
     return `
@@ -3295,99 +3444,196 @@ function renderWeatherTab() {
     `;
   }).join('');
 
-  // Hourly next-12h strip
-  const hourlyHTML = (w.hourly || []).map((h, i) => {
-    const sub = h.snowIn >= 0.05
-      ? `❄ ${formatInches(h.snowIn)}`
-      : (h.pop >= 20 ? `${h.pop}%` : '');
+  // Determine hourly window: selected day (24h from any of 16 days) OR Next 48 Hours
+  const curPrefix = pri.curTime.slice(0, 13);
+  let startIdx = pri.hourly.findIndex(h => h.time.slice(0, 13) >= curPrefix);
+  if (startIdx < 0) startIdx = 0;
+
+  let hourIndices = [];
+  if (wxSelectedDay && pri.daily.some(d => d.date === wxSelectedDay)) {
+    pri.hourly.forEach((h, idx) => {
+      if (h.date === wxSelectedDay) hourIndices.push(idx);
+    });
+  } else {
+    wxSelectedDay = null;
+    for (let idx = startIdx; idx < Math.min(startIdx + 48, pri.hourly.length); idx++) {
+      hourIndices.push(idx);
+    }
+  }
+
+  // Max hourly precip quantity in the visible window for proportional mini-bars
+  const maxHrQty = Math.max(0.25, ...hourIndices.map(idx => {
+    const h = pri.hourly[idx];
+    return Math.max(h.snowIn, h.rainIn, h.precipIn);
+  }));
+
+  let lastDayTag = '';
+  const hourlyHTML = hourIndices.map((idx, pos) => {
+    const h = pri.hourly[idx];
+    const hAlt = alt.hourly[idx] || h;
+    const isNow = (!wxSelectedDay && pos === 0);
+    const dayTag = (!wxSelectedDay && (pos === 0 || h.date !== lastDayTag))
+      ? (h.date === pri.daily[0]?.date ? 'Today' : formatDayShort(h.date, -1).split(' ')[0])
+      : '';
+    lastDayTag = h.date;
+
+    const hasSnow = h.snowIn >= 0.01;
+    const hasRain = h.rainIn >= 0.005;
+    const cls = hasSnow ? 'has-snow' : hasRain ? 'has-rain' : '';
+
+    const qtyVal = hasSnow ? h.snowIn : hasRain ? h.rainIn : h.precipIn;
+    const barPx = qtyVal >= 0.005 ? Math.max(3, Math.round((qtyVal / maxHrQty) * 18)) : 2;
+    const barCls = hasSnow ? 'snow' : hasRain ? 'rain' : '';
+
+    let qtyTxt = '—';
+    let qtyCls = 'dry';
+    if (hasSnow && hasRain) {
+      qtyTxt = `❄${formatPrecipTiny(h.snowIn)} 💧${formatPrecipTiny(h.rainIn)}`;
+      qtyCls = '';
+    } else if (hasSnow) {
+      qtyTxt = `❄ ${formatPrecipTiny(h.snowIn)}`;
+      qtyCls = '';
+    } else if (hasRain) {
+      qtyTxt = `💧 ${formatPrecipTiny(h.rainIn)}`;
+      qtyCls = 'rain';
+    } else if (h.pop >= 15) {
+      qtyTxt = `${h.pop}%`;
+      qtyCls = 'dry';
+    }
+
     return `
-      <div class="wx-hour-item">
-        <div class="wx-hour-t">${formatHourLabel(h.time, i)}</div>
+      <div class="wx-hour-item ${cls}" title="${priLbl}: ${h.temp}°F (Feels ${h.feelsLike}°F), Snow ${formatPrecipTiny(h.snowIn)}, Rain ${formatPrecipTiny(h.rainIn)}, Wind ${h.wind} mph (gusts ${h.gust}) | ${altShort}: ${hAlt.temp}°F">
+        <div class="wx-hour-day">${dayTag}</div>
+        <div class="wx-hour-t">${formatHourLabel(h.time, isNow)}</div>
         <div class="wx-hour-ic">${wmoWeatherEmoji(h.code)}</div>
         <div class="wx-hour-temp">${h.temp}°</div>
-        <div class="wx-hour-pop">${sub}</div>
+        <div class="wx-hour-alt">${altShort} ${hAlt.temp}°</div>
+        <div class="wx-hour-pbar-wrap"><div class="wx-hour-pbar ${barCls}" style="height:${barPx}px;"></div></div>
+        <div class="wx-hour-qty ${qtyCls}">${qtyTxt}</div>
+        <div class="wx-hour-wind">${h.wind} mph</div>
       </div>
     `;
   }).join('');
 
-  // 5-day temperature range scale
-  const allLows = w.daily.map(d => d.low);
-  const allHighs = w.daily.map(d => d.high);
+  // 16-day dual-elevation range scale
+  const allLows = pri.daily.map(d => d.low);
+  const allHighs = pri.daily.map(d => d.high);
   const minT = Math.min(...allLows);
   const maxT = Math.max(...allHighs);
   const span = Math.max(1, maxT - minT);
 
-  const dailyHTML = w.daily.map((d, i) => {
+  const dailyHTML = pri.daily.map((d, i) => {
+    const dSum = sum.daily[i] || d;
+    const dBas = bas.daily[i] || d;
     const leftPct = Math.round(((d.low - minT) / span) * 100);
-    const widthPct = Math.max(12, Math.round(((d.high - d.low) / span) * 100));
-    const snowLabel = d.snowIn >= 0.05 ? `❄ ${formatInches(d.snowIn)}` : (d.pop >= 30 ? `${d.pop}%` : '');
+    const widthPct = Math.max(10, Math.round(((d.high - d.low) / span) * 100));
+    const isSel = wxSelectedDay === d.date;
+
+    let precipTag = '';
+    let precipCls = '';
+    if (d.snowIn >= 0.05 && d.rainIn >= 0.05) {
+      precipTag = `❄${formatInches(d.snowIn)} 💧${formatPrecipTiny(d.rainIn)}`;
+    } else if (d.snowIn >= 0.05) {
+      precipTag = `❄ ${formatInches(d.snowIn)}`;
+    } else if (d.rainIn >= 0.02) {
+      precipTag = `💧 ${formatPrecipTiny(d.rainIn)}`;
+      precipCls = 'rain';
+    } else if (d.pop >= 25) {
+      precipTag = `${d.pop}%`;
+    }
+
+    const snowDiffNote = (dSum.snowIn >= 0.05 || dBas.snowIn >= 0.05)
+      ? `Snow S:${formatInches(dSum.snowIn)} / B:${formatInches(dBas.snowIn)}`
+      : `Gusts ${dSum.gustMax} mph`;
+
     return `
-      <div class="wx-day-row">
-        <span class="wx-day-name">${formatDayLabel(d.date, i)}</span>
-        <span class="wx-day-ic">${wmoWeatherEmoji(d.code)}</span>
-        <span class="wx-day-snow">${snowLabel}</span>
-        <span class="wx-day-lo">${d.low}°</span>
-        <div class="wx-bar-track"><div class="wx-bar-fill" style="left:${leftPct}%;width:${Math.min(100 - leftPct, widthPct)}%;"></div></div>
-        <span class="wx-day-hi">${d.high}°</span>
+      <div class="wx-day-row ${isSel ? 'selected' : ''}" onclick="selectWxDay('${d.date}')" title="Tap to view all 24 hours for ${formatFullDay(d.date)}">
+        <div class="wx-day-main">
+          <span class="wx-day-name">${formatDayShort(d.date, i)}</span>
+          <span class="wx-day-ic">${wmoWeatherEmoji(d.code)}</span>
+          <span class="wx-day-snow ${precipCls}">${precipTag}</span>
+          <span class="wx-day-lo">${d.low}°</span>
+          <div class="wx-bar-track"><div class="wx-bar-fill" style="left:${leftPct}%;width:${Math.min(100 - leftPct, widthPct)}%;"></div></div>
+          <span class="wx-day-hi">${d.high}°</span>
+        </div>
+        <div class="wx-day-sub">
+          <span>Sum ${dSum.low}°–${dSum.high}° • Base ${dBas.low}°–${dBas.high}°</span>
+          <span>${snowDiffNote}</span>
+        </div>
       </div>
     `;
   }).join('');
+
+  const hourlyTitle = wxSelectedDay
+    ? `${formatFullDay(wxSelectedDay)} • 24h (${priLbl})`
+    : `Next 48 Hours • Precip &amp; Temp (${priLbl})`;
 
   el.innerHTML = `
     ${alertsHTML}
     <div class="wx-hero">
       <div class="wx-hero-top">
         <div>
-          <div class="wx-temp-big">${w.temp}°</div>
-          <div class="wx-sky-row">${w.sky}</div>
-          <div class="wx-feels">Feels like ${w.feelsLike}° • H:${today ? today.high : w.temp}° L:${today ? today.low : w.temp}°</div>
+          <div class="wx-temp-big">${pri.temp}°</div>
+          <div class="wx-sky-row">${pri.sky} • ${priLbl}</div>
+          <div class="wx-feels">Feels like ${pri.feelsLike}° • H:${todayPri ? todayPri.high : pri.temp}° L:${todayPri ? todayPri.low : pri.temp}°</div>
         </div>
-        <div class="wx-hero-icon">${wmoWeatherEmoji(w.code)}</div>
+        <div class="wx-hero-icon">${wmoWeatherEmoji(pri.code)}</div>
       </div>
       <div class="wx-elev-strip">
-        <div class="wx-elev-box">
+        <div class="wx-elev-box ${!isBase ? 'active' : ''}" onclick="setWxElev('summit')">
           <div class="wx-elev-lbl">Summit • ${r.summitFt.toLocaleString()}'</div>
-          <div class="wx-elev-val">${w.temp}°F</div>
-          <div class="wx-elev-sub">Feels ${w.feelsLike}° • ${w.dir} ${w.wind} mph</div>
+          <div class="wx-elev-val">${sum.temp}°F <span style="font-size:11px;font-weight:500;opacity:0.85;">(Feels ${sum.feelsLike}°)</span></div>
+          <div class="wx-elev-sub">${sum.dir} ${sum.wind} mph • Gusts ${sum.gust}</div>
         </div>
-        <div class="wx-elev-box">
+        <div class="wx-elev-box ${isBase ? 'active' : ''}" onclick="setWxElev('base')">
           <div class="wx-elev-lbl">Base • ${r.baseFt.toLocaleString()}'</div>
-          <div class="wx-elev-val">${w.baseTemp !== null ? w.baseTemp + '°F' : '—'}</div>
-          <div class="wx-elev-sub">${w.baseFeels !== null ? `Feels ${w.baseFeels}° • ${w.baseWind} mph` : r.loc}</div>
+          <div class="wx-elev-val">${bas.temp}°F <span style="font-size:11px;font-weight:500;opacity:0.85;">(Feels ${bas.feelsLike}°)</span></div>
+          <div class="wx-elev-sub">${bas.dir} ${bas.wind} mph • Gusts ${bas.gust}</div>
         </div>
       </div>
+    </div>
+
+    <div class="wx-seg" role="tablist">
+      <button class="wx-seg-btn ${!isBase ? 'active' : ''}" onclick="setWxElev('summit')">Summit (${r.summitFt.toLocaleString()}')</button>
+      <button class="wx-seg-btn ${isBase ? 'active' : ''}" onclick="setWxElev('base')">Base (${r.baseFt.toLocaleString()}')</button>
     </div>
 
     <div class="wx-metrics">
       <div class="wx-metric-tile">
-        <div class="wx-metric-lbl">Wind &amp; Gusts</div>
-        <div class="wx-metric-val">${w.wind} mph</div>
-        <div class="wx-metric-sub">${w.dir} • Gusts ${w.gust}</div>
+        <div class="wx-metric-lbl">Summit Snow</div>
+        <div class="wx-metric-val">${formatInches(sumSnow7)}</div>
+        <div class="wx-metric-sub">7d • ${formatInches(sumSnow16)} (16d)</div>
       </div>
       <div class="wx-metric-tile">
-        <div class="wx-metric-lbl">5-Day Snow</div>
-        <div class="wx-metric-val">${formatInches(snow5d)}</div>
-        <div class="wx-metric-sub">Today ${formatInches(today ? today.snowIn : 0)}</div>
+        <div class="wx-metric-lbl">Base Snow</div>
+        <div class="wx-metric-val">${formatInches(basSnow7)}</div>
+        <div class="wx-metric-sub">7d • ${formatInches(basSnow16)} (16d)</div>
       </div>
       <div class="wx-metric-tile">
-        <div class="wx-metric-lbl">Humidity</div>
-        <div class="wx-metric-val">${w.humidity}%</div>
-        <div class="wx-metric-sub">Peak gust ${today ? today.gustMax : w.gust} mph</div>
+        <div class="wx-metric-lbl">Wind &amp; RH</div>
+        <div class="wx-metric-val">${pri.wind} mph</div>
+        <div class="wx-metric-sub">G ${pri.gust} • ${pri.humidity}% RH</div>
       </div>
     </div>
 
-    <div class="wx-card">
-      <div class="wx-card-title">Next 12 Hours (${r.summitFt.toLocaleString()}' Summit)</div>
+    <div class="wx-card" id="wx-hourly-card">
+      <div class="wx-card-head">
+        <div class="wx-card-title">${hourlyTitle}</div>
+        ${wxSelectedDay ? `<button class="wx-pill-btn" onclick="selectWxDay(null)">Next 48h</button>` : `<span style="font-size:9.5px;color:var(--label-tertiary);font-weight:600;">in/hr</span>`}
+      </div>
       <div class="wx-hourly-strip">${hourlyHTML}</div>
     </div>
 
     <div class="wx-card">
-      <div class="wx-card-title">5-Day Mountain Forecast</div>
+      <div class="wx-card-head">
+        <div class="wx-card-title">16-Day Summit &amp; Base Forecast</div>
+        <span style="font-size:9.5px;color:var(--label-tertiary);font-weight:600;">Tap day for 24h</span>
+      </div>
       ${dailyHTML}
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--label-tertiary);padding:2px 4px 6px;">
-      <span>Open-Meteo Summit/Base • NWS Alerts</span>
+      <span>Open-Meteo 16d/384h Summit &amp; Base • NWS</span>
       <span>Synced ${w.time}</span>
     </div>
   `;
