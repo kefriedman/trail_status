@@ -1,8 +1,9 @@
 // Lightweight offline-capable app shell cache for Northeast Ski Map
-const CACHE_NAME = 'northeast-ski-map-v1';
+const CACHE_NAME = 'northeast-ski-map-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
+  './trail_profiles.json',
   './manifest.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',
